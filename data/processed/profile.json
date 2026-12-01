@@ -1,0 +1,54 @@
+{
+  "columns": [
+    "ride_id",
+    "rideable_type",
+    "started_at",
+    "ended_at",
+    "start_station_name",
+    "start_station_id",
+    "end_station_name",
+    "end_station_id",
+    "start_lat",
+    "start_lng",
+    "end_lat",
+    "end_lng",
+    "member_casual"
+  ],
+  "rows_raw": 344095,
+  "file_months": [
+    "202501",
+    "202504",
+    "202507",
+    "202510"
+  ],
+  "kept_trips": 342720,
+  "kept_od": 341577,
+  "route_trips": 330333,
+  "round_trips": 11244,
+  "kept_no_end_station": 1143,
+  "routes_table_trips": 330333,
+  "summary": {
+    "stations": {
+      "rows": 337,
+      "bytes": 15679,
+      "gzip_bytes": 5928
+    },
+    "station_hourly": {
+      "rows": 83404,
+      "bytes": 2496304,
+      "gzip_bytes": 329012
+    },
+    "daily": {
+      "rows": 246,
+      "bytes": 8100,
+      "gzip_bytes": 2409
+    },
+    "routes": {
+      "rows": 21967,
+      "bytes": 764859,
+      "gzip_bytes": 139141
+    }
+  },
+  "raw_csv_bytes": 74824266,
+  "runtime_s": 2.8
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citi Bike Routes Between Stations</title>
+    <!-- Trang test riêng cho phần 4. Khi có trang chính (index.html), chép sang đó:
+         cả khối section "section-routes" bên dưới, 2 dòng Leaflet (CSS + JS) ở đây,
+         file charts/route_charts.css, và thẻ script nạp charts/route_charts.js ở cuối body. -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="charts/route_charts.css">
+</head>
+<body>
+
+    <h1 class="main-title">What are the most common travel routes between stations?</h1>
+
+    <section id="section-routes">
+        <!-- BỘ LỌC -->
+        <div class="filter-bar" id="route-filters">
+            <div class="filter-group">
+                <label>Rider:</label>
+                <button class="filter-btn" data-route-member="all">All</button>
+                <button class="filter-btn" data-route-member="member">Member</button>
+                <button class="filter-btn" data-route-member="casual">Casual</button>
+            </div>
+            <div class="filter-group">
+                <label>Day:</label>
+                <button class="filter-btn" data-route-day="all">All</button>
+                <button class="filter-btn" data-route-day="weekday">Weekday</button>
+                <button class="filter-btn" data-route-day="weekend">Weekend</button>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <span class="kpi-title">Trips between two stations</span>
+                <span class="kpi-value" id="route-kpi-trips">--</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-title">Directed station pairs</span>
+                <span class="kpi-value" id="route-kpi-pairs">--</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-title">Share of trips on the top 10 routes</span>
+                <span class="kpi-value" id="route-kpi-top10-share">--</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-title">Most common route</span>
+                <span class="kpi-value route-kpi-text" id="route-kpi-top-route">--</span>
+            </div>
+        </div>
+
+        <!-- BIỂU ĐỒ -->
+        <div class="charts-layout">
+            <div class="chart-container half-width">
+                <h3>Station map and top 10 routes</h3>
+                <div class="route-map-tools">
+                    <div class="route-legend">
+                        <span><i class="lg-all"></i>Station</span>
+                        <span><i class="lg-top"></i>On a top 10 route</span>
+                        <span><i class="lg-line"></i>Route (thicker = more trips)</span>
+                    </div>
+                    <label><input type="checkbox" id="route-show-all" checked> Show all stations</label>
+                </div>
+                <div id="route-map"></div>
+            </div>
+
+            <div class="chart-container half-width">
+                <h3>Top 10 directed routes by number of trips</h3>
+                <div id="route-top10"></div>
+                <p class="route-note">Click a route to highlight it on the map; click it again to clear. ⇄ marks a
+                    route whose opposite direction is also in the top 10.</p>
+            </div>
+        </div>
+        <p class="route-note" id="route-note"></p>
+        <p class="route-note" id="route-source">Data: <a href="https://ride.citibikenyc.com/system-data" target="_blank" rel="noopener">Citi Bike System Data</a>, Jersey City &amp; Hoboken trip files<span id="route-source-months"></span>, used under the <a href="https://ride.citibikenyc.com/data-sharing-policy" target="_blank" rel="noopener">Citi Bike Data License Agreement</a>. Student project, not affiliated with or endorsed by Citi Bike or Lyft.</p>
+    </section>
+
+    <script src="charts/route_charts.js"></script>
+</body>
+</html>

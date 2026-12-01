@@ -1,0 +1,11 @@
+rank,start_station_id,end_station_id,trips,start_station_name,end_station_name
+1,HB101,JC105,1534,Hoboken Terminal - Hudson St & Hudson Pl,Hoboken Ave at Monmouth St
+2,JC055,JC109,1462,McGinley Square,Bergen Ave & Sip Ave
+3,JC115,JC013,1434,Grove St PATH,Marin Light Rail
+4,JC115,JC052,1259,Grove St PATH,Liberty Light Rail
+5,JC052,JC115,1242,Liberty Light Rail,Grove St PATH
+6,JC109,JC055,1234,Bergen Ave & Sip Ave,McGinley Square
+7,JC013,JC115,1220,Marin Light Rail,Grove St PATH
+8,JC023,JC115,1099,Brunswick St,Grove St PATH
+9,JC009,JC115,1077,Hamilton Park,Grove St PATH
+10,JC105,HB101,1042,Hoboken Ave at Monmouth St,Hoboken Terminal - Hudson St & Hudson Pl

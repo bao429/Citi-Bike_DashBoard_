@@ -1,1 +1,4 @@
-duckdb
+duckdb       # preprocessing/citibike_prep.py
+pandas       # route scripts in the project root (part 4)
+folium       # route_map.py
+matplotlib   # plot_top10.py

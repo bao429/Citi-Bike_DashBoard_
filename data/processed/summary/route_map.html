@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_70a2ff492ee4f7b8373b10c9fe02f790 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    <div style="position:fixed;bottom:20px;left:20px;z-index:9999;background:white;padding:8px 10px;border:1px solid #ccc;border-radius:6px;font:12px sans-serif;line-height:1.5"><b>Top 10 directed routes</b><br><div><span style="display:inline-block;width:14px;height:4px;background:#d62728;margin-right:6px;vertical-align:middle"></span>#1 Hoboken Terminal - Hudson St & Hudson Pl → Hoboken Ave at Monmouth St (1,534)</div><div><span style="display:inline-block;width:14px;height:4px;background:#1f77b4;margin-right:6px;vertical-align:middle"></span>#2 McGinley Square → Bergen Ave & Sip Ave (1,462)</div><div><span style="display:inline-block;width:14px;height:4px;background:#2ca02c;margin-right:6px;vertical-align:middle"></span>#3 Grove St PATH → Marin Light Rail (1,434)</div><div><span style="display:inline-block;width:14px;height:4px;background:#9467bd;margin-right:6px;vertical-align:middle"></span>#4 Grove St PATH → Liberty Light Rail (1,259)</div><div><span style="display:inline-block;width:14px;height:4px;background:#ff7f0e;margin-right:6px;vertical-align:middle"></span>#5 Liberty Light Rail → Grove St PATH (1,242)</div><div><span style="display:inline-block;width:14px;height:4px;background:#8c564b;margin-right:6px;vertical-align:middle"></span>#6 Bergen Ave & Sip Ave → McGinley Square (1,234)</div><div><span style="display:inline-block;width:14px;height:4px;background:#17becf;margin-right:6px;vertical-align:middle"></span>#7 Marin Light Rail → Grove St PATH (1,220)</div><div><span style="display:inline-block;width:14px;height:4px;background:#bcbd22;margin-right:6px;vertical-align:middle"></span>#8 Brunswick St → Grove St PATH (1,099)</div><div><span style="display:inline-block;width:14px;height:4px;background:#e377c2;margin-right:6px;vertical-align:middle"></span>#9 Hamilton Park → Grove St PATH (1,077)</div><div><span style="display:inline-block;width:14px;height:4px;background:#333333;margin-right:6px;vertical-align:middle"></span>#10 Hoboken Ave at Monmouth St → Hoboken Terminal - Hudson St & Hudson Pl (1,042)</div><div style="margin-top:4px;color:#666">Data: Citi Bike System Data (Jersey City &amp; Hoboken). Not affiliated with Citi Bike or Lyft.</div></div>
+    
+            <div class="folium-map" id="map_70a2ff492ee4f7b8373b10c9fe02f790" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_70a2ff492ee4f7b8373b10c9fe02f790 = L.map(
+                "map_70a2ff492ee4f7b8373b10c9fe02f790",
+                {
+                    center: [40.72494555555555, -74.04953777777777],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 14,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_8213f60520f92e6c35afb6174326f3d8 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_8213f60520f92e6c35afb6174326f3d8.addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var poly_line_b2744dc725685f695f82a14682b667c6 = L.polyline(
+                [[40.73594, -74.0303], [40.7360608055801, -74.03100570745261], [40.73616846139961, -74.03171041135859], [40.73626296745853, -74.032414111718], [40.736344323756875, -74.03311680853079], [40.736412530294615, -74.03381850179697], [40.73646758707178, -74.03451919151657], [40.73650949408834, -74.03521887768954], [40.736538251344335, -74.03591756031594], [40.73655385883971, -74.0366152393957], [40.736556316574514, -74.03731191492886], [40.73654562454874, -74.03800758691547], [40.73652178276237, -74.03870225535542], [40.7364847912154, -74.0393959202488], [40.73643464990786, -74.04008858159555], [40.73637135883972, -74.04078023939572], [40.736294918011, -74.04147089364926], [40.73620532742167, -74.04216054435621], [40.73610258707178, -74.04284919151657], [40.735986696961284, -74.04353683513031], [40.73585765709021, -74.04422347519746], [40.73571546745853, -74.044909111718], [40.73556012806628, -74.04559374469193], [40.735391638913434, -74.04627737411927], [40.73521, -74.04696]],
+                {"bubblingMouseEvents": true, "color": "#d62728", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#d62728", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 8.0}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_b2744dc725685f695f82a14682b667c6.bindTooltip(
+                `<div>
+                     #1: Hoboken Terminal - Hudson St & Hudson Pl → Hoboken Ave at Monmouth St (1,534 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_5b101fa6bf94845aeb5fbeef6104e800 = L.marker(
+                [40.73643464990786, -74.04008858159555],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_ddd93eedccd45c9dc4bbb0328c15b6b0 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(173.8deg);color:#d62728;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_5b101fa6bf94845aeb5fbeef6104e800.bindTooltip(
+                `<div>
+                     #1: Hoboken Terminal - Hudson St & Hudson Pl → Hoboken Ave at Monmouth St (1,534 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_5b101fa6bf94845aeb5fbeef6104e800.setIcon(div_icon_ddd93eedccd45c9dc4bbb0328c15b6b0);
+            
+    
+            var poly_line_e9d425451e3d0b21268753eddeab377a = L.polyline(
+                [[40.72534, -74.06762], [40.725547382039046, -74.06739787126146], [40.72575727433554, -74.06718353632625], [40.725969676889534, -74.06697699519441], [40.726184589701, -74.06677824786593], [40.726402012769924, -74.06658729434078], [40.72662194609634, -74.06640413461899], [40.726844389680224, -74.06622876870055], [40.72706934352159, -74.0660611965855], [40.72729680762042, -74.06590141827374], [40.727526781976735, -74.06574943376536], [40.727759266590525, -74.06560524306035], [40.72799426146179, -74.06546884615865], [40.728231766590525, -74.06534024306035], [40.72847178197674, -74.06521943376536], [40.72871430762042, -74.06510641827374], [40.72895934352159, -74.06500119658548], [40.72920688968023, -74.06490376870056], [40.729456946096334, -74.064814134619], [40.72970951276993, -74.06473229434079], [40.72996458970099, -74.06465824786594], [40.73022217688953, -74.06459199519442], [40.73048227433554, -74.06453353632625], [40.73074488203903, -74.06448287126146], [40.73101, -74.06444]],
+                {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1f77b4", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 7.718383311603651}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_e9d425451e3d0b21268753eddeab377a.bindTooltip(
+                `<div>
+                     #2: McGinley Square → Bergen Ave & Sip Ave (1,462 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_b271182b564b510f81723a80a1d049c0 = L.marker(
+                [40.72847178197674, -74.06521943376536],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_5fe8cbe4fecb9eec42dfb8cd2948edf1 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(-69.8deg);color:#1f77b4;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_b271182b564b510f81723a80a1d049c0.bindTooltip(
+                `<div>
+                     #2: McGinley Square → Bergen Ave & Sip Ave (1,462 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_b271182b564b510f81723a80a1d049c0.setIcon(div_icon_5fe8cbe4fecb9eec42dfb8cd2948edf1);
+            
+    
+            var poly_line_9122be1890fe5be22906c8a80856195f = L.polyline(
+                [[40.71941, -74.04309], [40.719206298534985, -74.04315508758341], [40.71900281024081, -74.04321353711605], [40.71879953511753, -74.043265348598], [40.71859647316513, -74.0433105220292], [40.71839362438358, -74.04334905740967], [40.71819098877291, -74.0433809547394], [40.71798856633311, -74.0434062140184], [40.71778635706419, -74.04342483524671], [40.717584360966136, -74.04343681842425], [40.71738257803896, -74.04344216355108], [40.71718100828265, -74.0434408706272], [40.716979651697216, -74.04343293965255], [40.71677850828265, -74.04341837062718], [40.71657757803896, -74.0433971635511], [40.716376860966136, -74.04336931842425], [40.71617635706419, -74.04333483524671], [40.71597606633311, -74.04329371401843], [40.715775988772904, -74.04324595473942], [40.715576124383574, -74.04319155740966], [40.71537647316512, -74.0431305220292], [40.715177035117534, -74.043062848598], [40.71497781024082, -74.04298853711605], [40.71477879853497, -74.0429075875834], [40.71458, -74.04282]],
+                {"bubblingMouseEvents": true, "color": "#2ca02c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2ca02c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 7.608865710560626}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_9122be1890fe5be22906c8a80856195f.bindTooltip(
+                `<div>
+                     #3: Grove St PATH → Marin Light Rail (1,434 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_b6999bef35ad21b3df413b02e682cbf3 = L.marker(
+                [40.71657757803896, -74.0433971635511],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_0aaebc556b2232a6ce9196d264b8a642 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(84.7deg);color:#2ca02c;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_b6999bef35ad21b3df413b02e682cbf3.bindTooltip(
+                `<div>
+                     #3: Grove St PATH → Marin Light Rail (1,434 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_b6999bef35ad21b3df413b02e682cbf3.setIcon(div_icon_0aaebc556b2232a6ce9196d264b8a642);
+            
+    
+            var poly_line_2107bc87d9c12e151dbc6f8dc7c01e56 = L.polyline(
+                [[40.71941, -74.04309], [40.7191840787017, -74.04374453931922], [40.71894820128439, -74.04438785058166], [40.718702367748115, -74.04501993378739], [40.71844657809285, -74.04564078893637], [40.71818083231857, -74.04625041602858], [40.71790513042533, -74.04684881506408], [40.71761947241309, -74.04743598604281], [40.71732385828187, -74.04801192896484], [40.71701828803166, -74.0485766438301], [40.71670276166246, -74.0491301306386], [40.71637727917428, -74.04967238939041], [40.71604184056711, -74.05020342008544], [40.71569644584095, -74.05072322272373], [40.7153410949958, -74.05123179730529], [40.714975788031666, -74.05172914383009], [40.71460052494854, -74.05221526229816], [40.71421530574643, -74.05269015270949], [40.713820130425326, -74.05315381506408], [40.71341499898524, -74.05360624936192], [40.712999911426174, -74.05404745560303], [40.71257486774811, -74.05447743378738], [40.71213986795106, -74.05489618391499], [40.71169491203503, -74.05530370598586], [40.71124, -74.0557]],
+                {"bubblingMouseEvents": true, "color": "#9467bd", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#9467bd", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.924380704041721}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_2107bc87d9c12e151dbc6f8dc7c01e56.bindTooltip(
+                `<div>
+                     #4: Grove St PATH → Liberty Light Rail (1,259 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_e386c4731cce20b3174a542abc30e03c = L.marker(
+                [40.7153410949958, -74.05123179730529],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_ff93403bcd0bf8faf8d72b23ad60f335 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(136.6deg);color:#9467bd;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_e386c4731cce20b3174a542abc30e03c.bindTooltip(
+                `<div>
+                     #4: Grove St PATH → Liberty Light Rail (1,259 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_e386c4731cce20b3174a542abc30e03c.setIcon(div_icon_ff93403bcd0bf8faf8d72b23ad60f335);
+            
+    
+            var poly_line_de6edd09e52dd05352214acec55fdf2a = L.polyline(
+                [[40.71124, -74.0557], [40.71146592129831, -74.0550454606808], [40.7117017987156, -74.05440214941834], [40.71194763225189, -74.05377006621262], [40.71220342190716, -74.05314921106365], [40.71246916768142, -74.05253958397141], [40.71274486957467, -74.05194118493593], [40.713030527586895, -74.05135401395718], [40.71332614171813, -74.0507780710352], [40.71363171196833, -74.05021335616992], [40.71394723833753, -74.04965986936138], [40.714272720825726, -74.04911761060963], [40.71460815943289, -74.04858657991458], [40.71495355415905, -74.04806677727629], [40.7153089050042, -74.04755820269473], [40.715674211968334, -74.04706085616992], [40.71604947505146, -74.04657473770186], [40.71643469425357, -74.04609984729052], [40.71682986957467, -74.04563618493593], [40.71723500101476, -74.04518375063809], [40.71765008857383, -74.044742544397], [40.7180751322519, -74.04431256621264], [40.71851013204894, -74.04389381608502], [40.71895508796498, -74.04348629401414], [40.71941, -74.04309]],
+                {"bubblingMouseEvents": true, "color": "#ff7f0e", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#ff7f0e", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.8578878748370276}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_de6edd09e52dd05352214acec55fdf2a.bindTooltip(
+                `<div>
+                     #5: Liberty Light Rail → Grove St PATH (1,242 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_ffc56a8ee732f1ed3511c79697632b02 = L.marker(
+                [40.7153089050042, -74.04755820269473],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_362e1e662aa6ae25cbecff9ab997320d = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(-43.4deg);color:#ff7f0e;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_ffc56a8ee732f1ed3511c79697632b02.bindTooltip(
+                `<div>
+                     #5: Liberty Light Rail → Grove St PATH (1,242 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_ffc56a8ee732f1ed3511c79697632b02.setIcon(div_icon_362e1e662aa6ae25cbecff9ab997320d);
+            
+    
+            var poly_line_6329d25690588c6a13cbbd60f53ea3fa = L.polyline(
+                [[40.73101, -74.06444], [40.73080261796097, -74.06466212873856], [40.730592725664444, -74.06487646367374], [40.73038032311047, -74.0650830048056], [40.730165410299016, -74.0652817521341], [40.72994798723007, -74.06547270565922], [40.729728053903656, -74.06565586538102], [40.72950561031977, -74.06583123129946], [40.729280656478416, -74.06599880341456], [40.729053192379574, -74.06615858172628], [40.728823218023265, -74.06631056623465], [40.72859073340948, -74.06645475693968], [40.72835573853821, -74.06659115384134], [40.728118233409475, -74.06671975693968], [40.727878218023264, -74.06684056623465], [40.72763569237958, -74.06695358172628], [40.72739065647841, -74.06705880341454], [40.72714311031977, -74.06715623129945], [40.726893053903666, -74.06724586538103], [40.72664048723007, -74.06732770565922], [40.72638541029902, -74.06740175213409], [40.726127823110474, -74.06746800480559], [40.72586772566446, -74.06752646367374], [40.72560511796097, -74.06757712873855], [40.72534, -74.06762]],
+                {"bubblingMouseEvents": true, "color": "#8c564b", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#8c564b", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.826597131681877}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_6329d25690588c6a13cbbd60f53ea3fa.bindTooltip(
+                `<div>
+                     #6: Bergen Ave & Sip Ave → McGinley Square (1,234 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_2b23e588a14ba60e286d90909d8085b7 = L.marker(
+                [40.727878218023264, -74.06684056623465],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_3d75ca4bb2e59fa035c991c9eb105808 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(110.2deg);color:#8c564b;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_2b23e588a14ba60e286d90909d8085b7.bindTooltip(
+                `<div>
+                     #6: Bergen Ave & Sip Ave → McGinley Square (1,234 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_2b23e588a14ba60e286d90909d8085b7.setIcon(div_icon_3d75ca4bb2e59fa035c991c9eb105808);
+            
+    
+            var poly_line_00cef4348371f5cfc63d1d598a503166 = L.polyline(
+                [[40.71458, -74.04282], [40.71478370146503, -74.04275491241663], [40.714987189759185, -74.04269646288394], [40.71519046488247, -74.04264465140201], [40.71539352683488, -74.04259947797082], [40.715596375616414, -74.04256094259034], [40.71579901122709, -74.04252904526061], [40.716001433666875, -74.04250378598158], [40.71620364293581, -74.04248516475332], [40.71640563903386, -74.04247318157576], [40.71660742196104, -74.04246783644892], [40.71680899171735, -74.04246912937285], [40.717010348302786, -74.04247706034748], [40.71721149171735, -74.04249162937283], [40.71741242196104, -74.04251283644894], [40.71761313903386, -74.04254068157576], [40.71781364293581, -74.04257516475332], [40.71801393366688, -74.0426162859816], [40.71821401122709, -74.04266404526061], [40.71841387561642, -74.04271844259036], [40.718613526834886, -74.04277947797083], [40.718812964882474, -74.04284715140201], [40.719012189759184, -74.04292146288395], [40.719211201465036, -74.04300241241661], [40.71941, -74.04309]],
+                {"bubblingMouseEvents": true, "color": "#17becf", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#17becf", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.771838331160365}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_00cef4348371f5cfc63d1d598a503166.bindTooltip(
+                `<div>
+                     #7: Marin Light Rail → Grove St PATH (1,220 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_9256f1f59e094603b70920990fe0db75 = L.marker(
+                [40.71741242196104, -74.04251283644894],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_e84b0c649c18380b475c438439964e26 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(-95.3deg);color:#17becf;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_9256f1f59e094603b70920990fe0db75.bindTooltip(
+                `<div>
+                     #7: Marin Light Rail → Grove St PATH (1,220 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_9256f1f59e094603b70920990fe0db75.setIcon(div_icon_e84b0c649c18380b475c438439964e26);
+            
+    
+            var poly_line_cc2760fe23dccd0ded09bfc0ec9398ce = L.polyline(
+                [[40.72418, -74.05066], [40.723912523140136, -74.05041997806013], [40.72365102252896, -74.05017340005705], [40.723395498166475, -74.04992026599078], [40.72314595005266, -74.0496605758613], [40.722902378187534, -74.04939432966862], [40.722664782571094, -74.04912152741275], [40.722433163203334, -74.04884216909367], [40.72220752008427, -74.04855625471143], [40.72198785321387, -74.04826378426594], [40.721774162592155, -74.04796475775727], [40.721566448219136, -74.04765917518542], [40.7213647100948, -74.04734703655033], [40.72116894821914, -74.04702834185208], [40.72097916259216, -74.0467030910906], [40.72079535321387, -74.04637128426594], [40.72061752008426, -74.04603292137809], [40.720445663203336, -74.04568800242701], [40.7202797825711, -74.04533652741277], [40.72011987818754, -74.04497849633529], [40.71996595005267, -74.04461390919464], [40.71981799816648, -74.04424276599077], [40.719676022528965, -74.04386506672371], [40.71954002314015, -74.04348081139347], [40.71941, -74.04309]],
+                {"bubblingMouseEvents": true, "color": "#bcbd22", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#bcbd22", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.298565840938722}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_cc2760fe23dccd0ded09bfc0ec9398ce.bindTooltip(
+                `<div>
+                     #8: Brunswick St → Grove St PATH (1,099 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_b7ee2168d71281daa9eabadf5168b518 = L.marker(
+                [40.72097916259216, -74.0467030910906],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_8744f8b623588b8092c035abf2615084 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(36.9deg);color:#bcbd22;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_b7ee2168d71281daa9eabadf5168b518.bindTooltip(
+                `<div>
+                     #8: Brunswick St → Grove St PATH (1,099 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_b7ee2168d71281daa9eabadf5168b518.setIcon(div_icon_8744f8b623588b8092c035abf2615084);
+            
+    
+            var poly_line_4ba062a5c4dfe6f1dd6b97b1456173ae = L.polyline(
+                [[40.7276, -74.04425], [40.727248218809876, -74.04433112131585], [40.72689735337541, -74.04440098570568], [40.726547403696614, -74.0444595931695], [40.72619836977348, -74.0445069437073], [40.725850251606, -74.0445430373191], [40.72550304919419, -74.04456787400487], [40.725156762538035, -74.04458145376462], [40.72481139163756, -74.04458377659837], [40.72446693649273, -74.04457484250608], [40.724123397103575, -74.04455465148777], [40.72378077347008, -74.04452320354349], [40.72343906559225, -74.04448049867315], [40.72309827347008, -74.04442653687681], [40.722758397103576, -74.04436131815446], [40.722419436492736, -74.04428484250609], [40.72208139163756, -74.0441971099317], [40.72174426253804, -74.04409812043129], [40.72140804919418, -74.04398787400487], [40.721072751605995, -74.04386637065244], [40.72073836977348, -74.04373361037398], [40.72040490369661, -74.04358959316951], [40.72007235337541, -74.04343431903902], [40.71974071880988, -74.04326778798253], [40.71941, -74.04309]],
+                {"bubblingMouseEvents": true, "color": "#e377c2", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#e377c2", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.21251629726206}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_4ba062a5c4dfe6f1dd6b97b1456173ae.bindTooltip(
+                `<div>
+                     #9: Hamilton Park → Grove St PATH (1,077 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_8aeb4624e84f1530e86cad7d5645c287 = L.marker(
+                [40.722758397103576, -74.04436131815446],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_d79a68b812c9fb9612adf4a27995f30c = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(81.0deg);color:#e377c2;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_8aeb4624e84f1530e86cad7d5645c287.bindTooltip(
+                `<div>
+                     #9: Hamilton Park → Grove St PATH (1,077 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_8aeb4624e84f1530e86cad7d5645c287.setIcon(div_icon_d79a68b812c9fb9612adf4a27995f30c);
+            
+    
+            var poly_line_4ea50868949d87e72f729db6c33b66b6 = L.polyline(
+                [[40.73521, -74.04696], [40.735089194419906, -74.0462542925474], [40.73498153860039, -74.04554958864139], [40.734887032541465, -74.04484588828201], [40.734805676243134, -74.04414319146922], [40.73473746970538, -74.04344149820301], [40.73468241292822, -74.04274080848343], [40.734640505911656, -74.04204112231045], [40.73461174865568, -74.04134243968407], [40.73459614116028, -74.0406447606043], [40.73459368342547, -74.0399480850711], [40.73460437545127, -74.03925241308457], [40.734628217237635, -74.03855774464458], [40.7346652087846, -74.03786407975122], [40.734715350092145, -74.03717141840445], [40.73477864116028, -74.03647976060428], [40.73485508198901, -74.03578910635073], [40.73494467257832, -74.03509945564379], [40.735047412928225, -74.03441080848343], [40.73516330303872, -74.03372316486968], [40.7352923429098, -74.03303652480254], [40.73543453254146, -74.032350888282], [40.73558987193372, -74.03166625530807], [40.73575836108657, -74.03098262588072], [40.73594, -74.0303]],
+                {"bubblingMouseEvents": true, "color": "#333333", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#333333", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 6.075619295958279}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            poly_line_4ea50868949d87e72f729db6c33b66b6.bindTooltip(
+                `<div>
+                     #10: Hoboken Ave at Monmouth St → Hoboken Terminal - Hudson St & Hudson Pl (1,042 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_b44166e4beaa6d0db7bf253ba3f512e4 = L.marker(
+                [40.734715350092145, -74.03717141840445],
+                {
+}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+            var div_icon_9a0415b6ff4fb5a9a6a675d72335ce94 = L.divIcon({
+  "html": "\u003cdiv style=\"transform:rotate(-6.2deg);color:#333333;font-size:14px;line-height:16px;width:16px;height:16px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff\"\u003e\u0026#9654;\u003c/div\u003e",
+  "iconSize": [16, 16],
+  "iconAnchor": [8, 8],
+  "className": "route-arrow",
+});
+        
+    
+            marker_b44166e4beaa6d0db7bf253ba3f512e4.bindTooltip(
+                `<div>
+                     #10: Hoboken Ave at Monmouth St → Hoboken Terminal - Hudson St & Hudson Pl (1,042 trips)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_b44166e4beaa6d0db7bf253ba3f512e4.setIcon(div_icon_9a0415b6ff4fb5a9a6a675d72335ce94);
+            
+    
+            var circle_marker_7c8ae11b03181d0684cb3af9f6a7ed89 = L.circleMarker(
+                [40.73594, -74.0303],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_6ebb06d8c12654a0b6b549e15d0aa584 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_57ce123688669577e0343160d8144477 = $(`<div id="html_57ce123688669577e0343160d8144477" style="width: 100.0%; height: 100.0%;">Hoboken Terminal - Hudson St & Hudson Pl (HB101)</div>`)[0];
+                popup_6ebb06d8c12654a0b6b549e15d0aa584.setContent(html_57ce123688669577e0343160d8144477);
+            
+        
+
+        circle_marker_7c8ae11b03181d0684cb3af9f6a7ed89.bindPopup(popup_6ebb06d8c12654a0b6b549e15d0aa584)
+        ;
+
+        
+    
+    
+            circle_marker_7c8ae11b03181d0684cb3af9f6a7ed89.bindTooltip(
+                `<div>
+                     Hoboken Terminal - Hudson St & Hudson Pl
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_74402430f154e6edeec57ecfcd214197 = L.circleMarker(
+                [40.7276, -74.04425],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_4eb8ea167f8605c53344c830fc496150 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_05fc77026321f520e020d1ab63a7e9dd = $(`<div id="html_05fc77026321f520e020d1ab63a7e9dd" style="width: 100.0%; height: 100.0%;">Hamilton Park (JC009)</div>`)[0];
+                popup_4eb8ea167f8605c53344c830fc496150.setContent(html_05fc77026321f520e020d1ab63a7e9dd);
+            
+        
+
+        circle_marker_74402430f154e6edeec57ecfcd214197.bindPopup(popup_4eb8ea167f8605c53344c830fc496150)
+        ;
+
+        
+    
+    
+            circle_marker_74402430f154e6edeec57ecfcd214197.bindTooltip(
+                `<div>
+                     Hamilton Park
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_eb84dca8a7958821ad1d19c7e2daba90 = L.circleMarker(
+                [40.71458, -74.04282],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_7c7f1b5121173388ebee99dadeccaca9 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_05da46c0fc474c25012072a216557d3b = $(`<div id="html_05da46c0fc474c25012072a216557d3b" style="width: 100.0%; height: 100.0%;">Marin Light Rail (JC013)</div>`)[0];
+                popup_7c7f1b5121173388ebee99dadeccaca9.setContent(html_05da46c0fc474c25012072a216557d3b);
+            
+        
+
+        circle_marker_eb84dca8a7958821ad1d19c7e2daba90.bindPopup(popup_7c7f1b5121173388ebee99dadeccaca9)
+        ;
+
+        
+    
+    
+            circle_marker_eb84dca8a7958821ad1d19c7e2daba90.bindTooltip(
+                `<div>
+                     Marin Light Rail
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9dd593a9978d89af5e818663a7afc187 = L.circleMarker(
+                [40.72418, -74.05066],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_23e8cea967d33e25b178c2264a15ae20 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ec076dbe7144b544fa4cc0af2064f8c9 = $(`<div id="html_ec076dbe7144b544fa4cc0af2064f8c9" style="width: 100.0%; height: 100.0%;">Brunswick St (JC023)</div>`)[0];
+                popup_23e8cea967d33e25b178c2264a15ae20.setContent(html_ec076dbe7144b544fa4cc0af2064f8c9);
+            
+        
+
+        circle_marker_9dd593a9978d89af5e818663a7afc187.bindPopup(popup_23e8cea967d33e25b178c2264a15ae20)
+        ;
+
+        
+    
+    
+            circle_marker_9dd593a9978d89af5e818663a7afc187.bindTooltip(
+                `<div>
+                     Brunswick St
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c3d57080b44290fad7efa8865ef283f6 = L.circleMarker(
+                [40.71124, -74.0557],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_1d1c2983cb4d271ce1898e5a06a7039d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_19647625992355bb80455a5b27fc9417 = $(`<div id="html_19647625992355bb80455a5b27fc9417" style="width: 100.0%; height: 100.0%;">Liberty Light Rail (JC052)</div>`)[0];
+                popup_1d1c2983cb4d271ce1898e5a06a7039d.setContent(html_19647625992355bb80455a5b27fc9417);
+            
+        
+
+        circle_marker_c3d57080b44290fad7efa8865ef283f6.bindPopup(popup_1d1c2983cb4d271ce1898e5a06a7039d)
+        ;
+
+        
+    
+    
+            circle_marker_c3d57080b44290fad7efa8865ef283f6.bindTooltip(
+                `<div>
+                     Liberty Light Rail
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_64ca253a719258bcfdc8ec826708c8ed = L.circleMarker(
+                [40.72534, -74.06762],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_c8b8212abc89031535319ca47dbc2c1b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b0ba3008d00f59b7c845c95ef0fb9ecb = $(`<div id="html_b0ba3008d00f59b7c845c95ef0fb9ecb" style="width: 100.0%; height: 100.0%;">McGinley Square (JC055)</div>`)[0];
+                popup_c8b8212abc89031535319ca47dbc2c1b.setContent(html_b0ba3008d00f59b7c845c95ef0fb9ecb);
+            
+        
+
+        circle_marker_64ca253a719258bcfdc8ec826708c8ed.bindPopup(popup_c8b8212abc89031535319ca47dbc2c1b)
+        ;
+
+        
+    
+    
+            circle_marker_64ca253a719258bcfdc8ec826708c8ed.bindTooltip(
+                `<div>
+                     McGinley Square
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a1d784d8218cb2c95cce400720215cc8 = L.circleMarker(
+                [40.73521, -74.04696],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_ad7650c30ac90cc697d6d6b346fbb9d3 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8eff6b39f34510d5cbcd50271fadd35a = $(`<div id="html_8eff6b39f34510d5cbcd50271fadd35a" style="width: 100.0%; height: 100.0%;">Hoboken Ave at Monmouth St (JC105)</div>`)[0];
+                popup_ad7650c30ac90cc697d6d6b346fbb9d3.setContent(html_8eff6b39f34510d5cbcd50271fadd35a);
+            
+        
+
+        circle_marker_a1d784d8218cb2c95cce400720215cc8.bindPopup(popup_ad7650c30ac90cc697d6d6b346fbb9d3)
+        ;
+
+        
+    
+    
+            circle_marker_a1d784d8218cb2c95cce400720215cc8.bindTooltip(
+                `<div>
+                     Hoboken Ave at Monmouth St
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4915e939ee05af75764d65baae42b67e = L.circleMarker(
+                [40.73101, -74.06444],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_ecbc868646755bc29de52a17535d7f9f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_58d725ec52f700d200c4c1aafc780c1c = $(`<div id="html_58d725ec52f700d200c4c1aafc780c1c" style="width: 100.0%; height: 100.0%;">Bergen Ave & Sip Ave (JC109)</div>`)[0];
+                popup_ecbc868646755bc29de52a17535d7f9f.setContent(html_58d725ec52f700d200c4c1aafc780c1c);
+            
+        
+
+        circle_marker_4915e939ee05af75764d65baae42b67e.bindPopup(popup_ecbc868646755bc29de52a17535d7f9f)
+        ;
+
+        
+    
+    
+            circle_marker_4915e939ee05af75764d65baae42b67e.bindTooltip(
+                `<div>
+                     Bergen Ave & Sip Ave
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_51f8ab2c3cdb6f7190e4b7d7f8e4eac3 = L.circleMarker(
+                [40.71941, -74.04309],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "white", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(map_70a2ff492ee4f7b8373b10c9fe02f790);
+        
+    
+        var popup_95a333a02d3872e545d1d84ab0a5930d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_aee50c461cfc2bfae78c1715ac556c90 = $(`<div id="html_aee50c461cfc2bfae78c1715ac556c90" style="width: 100.0%; height: 100.0%;">Grove St PATH (JC115)</div>`)[0];
+                popup_95a333a02d3872e545d1d84ab0a5930d.setContent(html_aee50c461cfc2bfae78c1715ac556c90);
+            
+        
+
+        circle_marker_51f8ab2c3cdb6f7190e4b7d7f8e4eac3.bindPopup(popup_95a333a02d3872e545d1d84ab0a5930d)
+        ;
+
+        
+    
+    
+            circle_marker_51f8ab2c3cdb6f7190e4b7d7f8e4eac3.bindTooltip(
+                `<div>
+                     Grove St PATH
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            map_70a2ff492ee4f7b8373b10c9fe02f790.fitBounds(
+                [[40.71124, -74.06762], [40.73594, -74.0303]],
+                {"paddingBottomRight": [30, 270], "paddingTopLeft": [30, 30]}
+            );
+        
+</script>
+</html>

@@ -9,7 +9,8 @@ memory stays bounded (DuckDB spills to disk above --memory-limit). Only the smal
 summary tables in --out/summary/ are meant for the browser.
 
 Usage:
-    python citibike_prep.py --input ZIP_OR_CSV_OR_DIR [...] --out OUT_DIR [--work WORK_DIR]
+    python citibike_prep.py --input FOLDER_ZIP_CSV_OR_PATTERN [...] --out OUT_DIR [--work WORK_DIR]
+    e.g. python preprocessing/citibike_prep.py --input data/raw --out data/processed
 """
 import argparse
 import glob
@@ -41,17 +42,57 @@ PUBLIC_ID_RE = r"^(\d+\.\d{2}|(JC|HB)\d+)$"
 # --------------------------------------------------------------------------- input
 
 
-def collect_csvs(inputs, work_dir):
-    """Return (csv_paths, extraction_log). Zips are extracted into work_dir/raw/."""
-    csvs, log = [], []
+def expand_inputs(inputs, skip_dirs=()):
+    """Turn the --input items into a sorted list of .zip / .csv files.
+
+    An item can be a file, a folder (every .zip and .csv inside it, sub-folders included)
+    or a wildcard pattern such as data/raw/JC-2025*.zip. Patterns are expanded here because
+    Windows cmd and PowerShell pass the * through unexpanded. Files inside skip_dirs (the
+    scratch folder and the summary output) are left out when a folder is scanned.
+    """
+    skip = [os.path.abspath(d) for d in skip_dirs]
+
+    def in_skip_dir(path):
+        ap = os.path.abspath(path)
+        return any(ap == d or ap.startswith(d + os.sep) for d in skip)
+
+    files = []
     for item in inputs:
-        if os.path.isdir(item):
-            for p in sorted(glob.glob(os.path.join(item, "**", "*.csv"), recursive=True)):
-                if "__MACOSX" not in p and not os.path.basename(p).startswith("._"):
-                    csvs.append(p)
-        elif item.lower().endswith(".zip"):
+        if any(ch in item for ch in "*?["):
+            matches = sorted(glob.glob(item, recursive=True))
+            if not matches:
+                sys.exit(f"No files match: {item}")
+        else:
+            matches = [item]
+        for m in matches:
+            if os.path.isdir(m):
+                for dirpath, dirnames, filenames in os.walk(m):
+                    dirnames.sort()
+                    for name in sorted(filenames):
+                        path = os.path.join(dirpath, name)
+                        if ("__MACOSX" in path or name.startswith("._") or in_skip_dir(path)
+                                or not name.lower().endswith((".zip", ".csv"))):
+                            continue
+                        files.append(path)
+            elif not os.path.exists(m):
+                sys.exit(f"Input not found: {m}")
+            elif m.lower().endswith((".zip", ".csv")):
+                files.append(m)
+            else:
+                sys.exit(f"Unsupported input (expected a .zip, a .csv or a folder): {m}")
+    if not files:
+        sys.exit("No .zip or .csv files found in the inputs.")
+    return files
+
+
+def collect_csvs(files, work_dir):
+    """Return (csv_paths, extraction_log, zip_dirs). Zips are extracted into work_dir/raw/."""
+    csvs, log, zip_dirs = [], [], []
+    for item in files:
+        if item.lower().endswith(".zip"):
             dest = os.path.join(work_dir, "raw", os.path.splitext(os.path.basename(item))[0])
             os.makedirs(dest, exist_ok=True)
+            zip_dirs.append(dest)
             with zipfile.ZipFile(item) as zf:
                 for info in zf.infolist():
                     name = info.filename
@@ -67,13 +108,22 @@ def collect_csvs(inputs, work_dir):
                             while chunk := src.read(1 << 20):
                                 dst.write(chunk)
                     csvs.append(target)
-        elif item.lower().endswith(".csv"):
-            csvs.append(item)
         else:
-            sys.exit(f"Unsupported input: {item}")
-    if not csvs:
+            csvs.append(item)
+
+    # The same trip file can turn up twice, e.g. a zip and its unzipped CSV in the same
+    # folder. Read it once, or every trip in it would be counted twice.
+    seen, unique = {}, []
+    for p in csvs:
+        key = (os.path.basename(p).lower(), os.path.getsize(p))
+        if key in seen:
+            print(f"Skipping {p}: same file as {seen[key]}")
+            continue
+        seen[key] = p
+        unique.append(p)
+    if not unique:
         sys.exit("No CSV files found in the inputs.")
-    return csvs, log
+    return unique, log, zip_dirs
 
 
 # --------------------------------------------------------------------------- helpers
@@ -115,7 +165,8 @@ def human(n):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--input", nargs="+", required=True, help="zip files, CSV files or directories")
+    ap.add_argument("--input", nargs="+", required=True,
+                    help="folders (every .zip and .csv inside is read), .zip/.csv files or wildcard patterns")
     ap.add_argument("--out", required=True, help="output folder (profile.md + summary/)")
     ap.add_argument("--work", help="scratch folder for extracted CSVs and the DuckDB file (default: OUT/_work)")
     ap.add_argument("--memory-limit", default="2GB")
@@ -123,7 +174,8 @@ def main():
     ap.add_argument("--max-duration-min", type=float, default=180, help="drop longer trips (default 180)")
     ap.add_argument("--false-start-sec", type=float, default=120,
                     help="drop same-station trips shorter than this (default 120)")
-    ap.add_argument("--top-routes", type=int, default=100, help="routes kept per member_type x day_type")
+    ap.add_argument("--top-routes", type=int, default=0,
+                    help="routes kept per member_type x day_type (0 = keep all, the default)")
     ap.add_argument("--keep-work", action="store_true",
                     help="keep extracted CSVs and trips.duckdb (default: delete them at the end)")
     args = ap.parse_args()
@@ -131,10 +183,12 @@ def main():
     t0 = time.time()
     work = args.work or os.path.join(args.out, "_work")
     summary_dir = os.path.join(args.out, "summary")
+    # check the inputs before creating any folder, so a wrong path leaves nothing behind
+    sources = expand_inputs(args.input, skip_dirs=[work, summary_dir])
     os.makedirs(work, exist_ok=True)
     os.makedirs(summary_dir, exist_ok=True)
 
-    csvs, zlog = collect_csvs(args.input, work)
+    csvs, zlog, zip_dirs = collect_csvs(sources, work)
 
     db_path = os.path.join(work, "trips.duckdb")
     if os.path.exists(db_path):
@@ -152,7 +206,7 @@ def main():
     T = lambda sql: report.append("\n" + md_table(con.sql(sql)) + "\n")
 
     report.append("# Citi Bike preprocessing profile\n")
-    P(f"Inputs: {', '.join(os.path.basename(i) for i in args.input)}  ")
+    P(f"Inputs: {', '.join(os.path.basename(i) for i in sources)}  ")
     P(f"DuckDB {duckdb.__version__}, memory_limit={args.memory_limit}")
 
     # ---- 1. files and raw header -------------------------------------------------
@@ -188,8 +242,10 @@ def main():
     """)
     H("2. Row counts and types")
     T("SELECT regexp_extract(filename, '[^/\\\\]+$') AS file, file_month, count(*) AS rows FROM raw GROUP BY ALL ORDER BY 1")
-    n_raw = con.sql("SELECT count(*) FROM raw").fetchone()[0]
+    n_raw = con.sql("SELECT count(*) FROM raw").fetchall()[0][0]
     facts["rows_raw"] = n_raw
+    facts["file_months"] = [r[0] for r in con.sql(
+        "SELECT DISTINCT file_month FROM raw WHERE file_month <> '' ORDER BY 1").fetchall()]
     P(f"\n**Total rows: {n_raw:,}**\n")
     P("Column types used for loading (all station IDs are read as text on purpose):\n")
     T("SELECT column_name, column_type FROM (DESCRIBE raw) WHERE column_name NOT IN ('filename')")
@@ -346,7 +402,7 @@ def main():
                  count(*) FILTER (keep AND f_no_end) AS kept_but_no_end_station,
                  count(*) FILTER (keep_od) AS kept_with_both_stations
           FROM trips""")
-    kept, kept_od = con.sql("SELECT count(*) FILTER (keep), count(*) FILTER (keep_od) FROM trips").fetchone()
+    kept, kept_od = con.sql("SELECT count(*) FILTER (keep), count(*) FILTER (keep_od) FROM trips").fetchall()[0]
     facts.update(kept_trips=kept, kept_od=kept_od)
     P("\n`kept_trips` feed departures and daily counts; `kept_with_both_stations` feed arrivals and routes.")
 
@@ -394,15 +450,34 @@ def main():
                        CASE WHEN is_weekend THEN 'weekend' ELSE 'weekday' END AS day_type,
                        count(*) AS trips, round(median(duration_min), 2) AS median_duration_min
                 FROM trips WHERE keep_od AND start_id <> end_id GROUP BY 1, 2, 3, 4))
-        WHERE rk <= {args.top_routes}
+        WHERE {args.top_routes} <= 0 OR rk <= {args.top_routes}
         ORDER BY member_type, day_type, trips DESC, start_station_id, end_station_id
     """)
     # sanity: arrivals/departures must reconcile with the trip table
-    dep_sum, arr_sum = con.sql("SELECT sum(departures), sum(arrivals) FROM station_hourly").fetchone()
+    dep_sum, arr_sum = con.sql("SELECT sum(departures), sum(arrivals) FROM station_hourly").fetchall()[0]
     assert dep_sum == kept and arr_sum == kept_od, (dep_sum, arr_sum, kept, kept_od)
+    # Route reconciliation: every kept trip is either a route trip, a round trip or has no end station.
+    route_sum, same_station, missing_end = con.sql("""
+        SELECT count(*) FILTER (WHERE keep_od AND start_id <> end_id),
+               count(*) FILTER (WHERE keep_od AND start_id = end_id),
+               count(*) FILTER (WHERE keep AND NOT keep_od)
+        FROM trips""").fetchall()[0]
+    routes_table_sum = con.sql("SELECT coalesce(sum(trips), 0) FROM routes").fetchall()[0][0]
+    assert route_sum + same_station == kept_od, (route_sum, same_station, kept_od)
+    assert kept_od + missing_end == kept, (kept_od, missing_end, kept)
+    if args.top_routes <= 0:
+        assert routes_table_sum == route_sum, (routes_table_sum, route_sum)
+    facts.update(route_trips=route_sum, round_trips=same_station, kept_no_end_station=missing_end,
+                 routes_table_trips=routes_table_sum)
 
     H("10. Summary tables for the browser")
-    P(f"Routes exclude round trips (start = end) and keep the top {args.top_routes} per member_type x day_type.\n")
+    if args.top_routes > 0:
+        P(f"Routes exclude round trips (start = end) and keep the top {args.top_routes} per member_type x day_type.\n")
+    else:
+        P("Routes exclude round trips (start = end) and keep every directed station pair.\n")
+    P("Route reconciliation (kept trips = route trips + round trips + trips without an end station):\n")
+    P("| kept_trips | route_trips | round_trips | no_end_station | in_routes_csv |\n|---|---|---|---|---|")
+    P(f"| {kept:,} | {route_sum:,} | {same_station:,} | {missing_end:,} | {routes_table_sum:,} |\n")
     P("| file | rows | CSV size | gzip size |\n|---|---|---|---|")
     sizes = {}
     for name in ["stations", "station_hourly", "daily", "routes"]:
@@ -410,7 +485,7 @@ def main():
         con.execute(f"COPY {name} TO '{path}' (HEADER, DELIMITER ',')")
         raw_bytes = open(path, "rb").read()
         gz = len(gzip.compress(raw_bytes, 9))
-        rows = con.sql(f"SELECT count(*) FROM {name}").fetchone()[0]
+        rows = con.sql(f"SELECT count(*) FROM {name}").fetchall()[0][0]
         sizes[name] = dict(rows=rows, bytes=len(raw_bytes), gzip_bytes=gz)
         P(f"| summary/{name}.csv | {rows:,} | {human(len(raw_bytes))} | {human(gz)} |")
     facts["summary"] = sizes
@@ -443,9 +518,7 @@ def main():
     con.close()
     if not args.keep_work:
         # only remove what this script created: extracted zip members, the DuckDB file, its temp dir
-        extracted = [os.path.join(work, "raw", os.path.splitext(os.path.basename(i))[0])
-                     for i in args.input if i.lower().endswith(".zip")]
-        for leftover in extracted + [db_path, db_path + ".wal", os.path.join(work, "duckdb_tmp")]:
+        for leftover in zip_dirs + [db_path, db_path + ".wal", os.path.join(work, "duckdb_tmp")]:
             if os.path.isdir(leftover):
                 shutil.rmtree(leftover)
             elif os.path.exists(leftover):
