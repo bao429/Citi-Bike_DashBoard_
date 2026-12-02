@@ -316,4 +316,4 @@ Preview, member vs casual:
 | member | 267,597 | 78.1 | 5.52 | 20.7 |
 
 
-_Run time: 4.2 s._
+_Run time: 4.0 s._

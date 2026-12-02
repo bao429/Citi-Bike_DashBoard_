@@ -20,6 +20,10 @@ source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r preprocessing/requirements.txt
 
 python preprocessing/citibike_prep.py --input data/raw/JC-2025*.zip --out data/processed
+
+.\.venv\Scripts\python.exe preprocessing/citibike_prep.py --input data/raw/JC-202501-citibike-tripdata.zip data/raw/JC-202504-citibike-tripdata.zip data/raw/JC-202507-citibike-tripdata.zip data/raw/JC-202510-citibike-tripdata.zip --out data/processed
+
+.\.venv\Scripts\python.exe preprocessing/user_type_prep.py
 ```
 
 It takes a few seconds. Output:

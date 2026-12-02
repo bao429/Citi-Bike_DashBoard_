@@ -1,0 +1,5 @@
+member_type,rideable_type,trips,mean_min,median_min
+casual,classic_bike,19931,17.95,10.89
+casual,electric_bike,55202,11.33,7.18
+member,classic_bike,101772,8.27,5.76
+member,electric_bike,165825,6.99,5.4

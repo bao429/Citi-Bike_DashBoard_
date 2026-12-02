@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Citi Bike – User type analysis</title>
+    <style>
+        :root{--bg:#f6f7f9;--card:#ffffff;--fg:#1c2330;--muted:#6b7585;--line:#d9dee6;--na:#e6e8ec}
+        *{box-sizing:border-box}
+        body{margin:0 auto;max-width:1180px;padding:20px;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+        h1{font-size:20px;margin:0}h3{font-size:14px;margin:0 0 8px}
+        header p{color:var(--muted);margin:2px 0 14px}
+
+        .filters{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+        .filters label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+        
+        select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+        
+        .kpis{display:grid;grid-template-columns:repeat(3, minmax(180px,1fr));gap:10px;margin-bottom:14px}
+        .kpi{padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0}
+        .kpi b{display:block;font-size:18px}
+        .kpi span {color: var(--muted); font-size: 13px;}
+        
+        .grid{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch}
+        
+        .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+        .card h3{font-size:15px; font-weight:600; margin: 0 0 14px}
+
+        .wide{grid-column:1/-1}
+        .heats{display:grid;grid-template-columns:repeat(2 ,minmax(0, 1fr));gap:20px; margin-top:16px}
+        .note{color:var(--muted);font-size:12px;margin:6px 0 0}
+        .card svg{display:block;width:100%;height:auto;overflow:visible}
+
+        table{width:100%;border-collapse:collapse}
+        th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+        th:first-child,td:first-child{text-align:left}
+        th{font-size:12px;color:var(--muted);font-weight:500}
+        
+        .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+        
+        svg text{fill:var(--fg);font-size:11px}
+        svg .domain,svg .tick line{stroke:var(--line)}
+
+        .tip{position:absolute;pointer-events:none;opacity:0;background:rgba(17,24,39,.92);color:#fff;padding:6px 8px;border-radius:6px;font-size:12px;z-index:9}
+        #err{color:#c0392b}
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>How do travel patterns differ between user types?</h1>
+        <p>Citi Bike, Jersey City / Hoboken · January, April, July and October 2025</p>
+    </header>
+
+    <section class="filters">
+        <label>User type
+            <select id="f-type">
+                <option value="all">All</option>
+                <option value="member">Member</option>
+                <option value="casual">Casual</option>
+            </select>
+        </label>
+
+        <label>Month
+            <select id="f-month">
+                <option value="all">All four months</option>
+            </select>
+        </label>
+
+        <label>Day type
+            <select id="f-day">
+                <option value="all">All days</option>
+                <option value="weekday">Weekdays</option>
+                <option value="weekend">Weekends</option>
+            </select>
+        </label>
+
+        <label>Duration chart
+            <select id="f-dist">
+                <option value="hist">Histogram</option>
+                <option value="cdf">Cumulative</option>
+            </select>
+        </label>
+
+        <label>Bike type
+            <select id="f-bike">
+                <option value="all">All bikes</option>
+                <option value="classic_bike">Classic</option>
+                <option value="electric_bike">Electric</option>
+            </select>
+        </label>
+    </section>
+    <p id="err"></p>
+
+    <section class="kpis">
+        <div class="card kpi">
+            <span>Total rides</span>
+            <b id="kpi-trips">–</b>
+        </div>
+
+        <div class="card kpi">
+            <span>Average trip duration</span>
+            <b id="kpi-avg">–</b>
+        </div>
+
+        <div class="card kpi">
+            <span>Member share (of all rides)</span>
+            <b id="kpi-share">–</b>
+        </div>
+    </section>
+
+    <main class="grid">
+        <div class="card">
+            <h3>Rides by user type</h3>
+            <div id="bar"></div>
+        </div>
+
+        <div class="card">
+            <h3>How long are the trips?</h3>
+            <div id="dist"></div>
+            <p class="note" id="dist-note"></p>
+        </div>
+
+        <div class="card">
+            <h3>When do rides start?</h3>
+            <div id="hours"></div>
+            <p class="note">Share of each group's own rides, so the shape of the day can be compared.</p>
+        </div>
+
+        <div class="card">
+            <h3>Member vs Casual share by month</h3>
+            <div id="monthly"></div>
+            <p class="note">Click a month to filter all charts; click again to clear.</p>
+        </div>
+
+        <div class="card wide">
+            <h3>Summary</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User type</th>
+                        <th>Rides</th>
+                        <th>Average duration (min)</th>
+                        <th>Median (min)</th>
+                        <th>Busiest hour</th>
+                    </tr>
+                </thead>
+                <tbody id="summary-body"></tbody>
+            </table>
+        </div>
+
+        <div class="card wide"><h3>Travel pattern by weekday and start hour</h3>
+            <label>Heatmap shows<select id="f-mode"><option value="avg">Average rides per day</option><option value="pct">% of the group's rides</option></select></label>
+            <div class="heats">
+                <div id="heat-wrap-member">
+                    <b>Member</b>
+                    <div id="heat-member"></div>
+                </div>
+
+                <div id="heat-wrap-casual">
+                    <b>Casual</b>
+                    <div id="heat-casual"></div>
+                </div>
+            </div>
+            <div id="heat-legend" style="max-width:360px;margin:8px auto 0"></div>
+            <p class="note">Grey cells are outside the selected day type. Weekday counts are divided by how many of that weekday the selected months contain.</p>
+        </div>
+    </main>
+
+    <script type="module">
+        import { loadUserData, renderUserCharts } from "./charts/user_charts.js";
+
+        const state = { memberType: "all", month: "all", dayType: "all", heatMode: "avg", distMode: "hist", bikeType: "all" };
+        
+        try {
+            const data = await loadUserData();       // data/processed/summary/            
+            const months = [...new Set(data.summary.map(d => d.month))].sort();
+            
+            d3.select("#f-month").selectAll("option.m").data(months).join("option").attr("class", "m")
+                .attr("value", m => m)
+                .text(m => new Date(+m.slice(0, 4), +m.slice(5) - 1).toLocaleString("en", { month: "long", year: "numeric" }));
+            
+            const draw = () => renderUserCharts(data, state);
+
+            for (const [id, key] of [
+                ["f-type", "memberType"], 
+                ["f-month", "month"], 
+                ["f-day", "dayType"], 
+                ["f-mode", "heatMode"], 
+                ["f-dist", "distMode"], 
+                ["f-bike", "bikeType"]
+            ]) {
+                d3.select("#" + id).on("change", e => { 
+                    state[key] = e.target.value; draw(); 
+                });
+            }
+            window.addEventListener("userfilter", e => {
+                Object.assign(state, e.detail);
+                d3.select("#f-month").property("value", state.month);
+                draw();
+            });
+            draw();
+        } catch (err) {
+        d3.select("#err").text("Could not load the CSV files (" + err.message + "). Run prep_user_type.py first, then serve the project " +
+            "folder with `python -m http.server 8000` and open http://localhost:8000/dashboard/test_user.html");
+        }
+    </script>
+</body>
+</html>
