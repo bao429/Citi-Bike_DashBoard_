@@ -4,7 +4,7 @@
 
 import { D, stationFlow, stationName, isLocal } from "../data.js";
 import { BANDS, BAND_OPTIONS, fmt, hourLabel, hourRange, cssVar } from "../theme.js";
-import { state, setSel, setBand } from "../state.js";
+import { state, setSel, setBand, setView } from "../state.js";
 import { barList, makeSvg, gridY, showTip, hideTip, tipHTML, empty, esc } from "../ui.js";
 import { ensureMap, SOURCE_NOTE } from "../basemap.js";
 
@@ -16,6 +16,11 @@ const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + one(Math.abs(v));
 const short = id => stationName(id).replace(/ - .*$/, "");
 /** Short names, falling back to the full name where two stations would read the same. */
 const labels = ids => { const c = d3.rollup(ids, v => v.length, short); return new Map(ids.map(id => [id, c.get(short(id)) > 1 ? stationName(id) : short(id)])); };
+/** Pick a station. From the Overview (fixed "all day" panels) this opens it on the Rebalancing tab. */
+const pick = (id, o) => {
+  if (o?.fixedBand && id) { setSel({ station: id, route: null }); setView("rebalancing"); }
+  else setSel({ station: state.sel.station === id ? null : id, route: null });
+};
 const local = flow => [...flow.entries()].filter(([id]) => isLocal(id) && D.st.has(id));
 /** Diverging colour: red = losing bikes, blue = gaining bikes, neutral in between. */
 export function netColor(max) {
@@ -37,7 +42,7 @@ export const netmap = {
   id: "netmap", name: "Net flow map", group: "Rebalancing", keep: true,
   controls: [{ ...bandCtl, when: o => !o.fixedBand }], defaults: {},
   title: o => `Where bikes drain and pile up · ${bandName(o).short}`,
-  sub: () => "Red stations lose bikes (more trips leave than arrive), blue ones fill up. Circle size = trips. Click a station for its detail",
+  sub: o => `Red stations lose bikes (more trips leave than arrive), blue ones fill up. Circle size = trips. Click a station ${o.fixedBand ? "to open it in Rebalancing" : "for its detail"}`,
   source: `hub/station_hourly.csv, summary/stations.csv · ${SOURCE_NOTE}`,
   render(body, o) {
     const m = ensureMap(body, { label: "Map of station net flow", redraw: () => netmap.render(body, o),
@@ -46,7 +51,7 @@ export const netmap = {
     const flow = stationFlow(state.F, bandHours(o)), rows = local(flow);
     const max = d3.quantile(rows.map(([, a]) => Math.abs(a.net)).sort(d3.ascending), .95) || 1;
     const color = netColor(max), size = d3.scaleSqrt().domain([0, d3.max(rows, ([, a]) => a.dep + a.arr) || 1]).range([3, 16]);
-    body.querySelector(".lg-scale").textContent = `colour saturates at ±${fmt.dec(max)} bikes/day`;
+    body.querySelector(".lg-scale").textContent = `colour saturates at ±${one(max)} bikes/day`;
     const focus = state.sel.station;
     m.st.clearLayers();
     rows.sort((a, b) => Math.abs(a[1].net) - Math.abs(b[1].net)).forEach(([id, a]) => {
@@ -58,7 +63,7 @@ export const netmap = {
         [a.net > 0 ? "Bikes lost / day" : "Bikes gained / day", fmt.dec(Math.abs(a.net)), color(a.net)]], null,
         `${bandName(o).label} · ${focus === id ? "click to clear" : "click for the station detail"}`)));
       c.on("mouseout", hideTip);
-      c.on("click", () => { hideTip(); setSel({ station: focus === id ? null : id, route: null }); });
+      c.on("click", () => { hideTip(); pick(id, o); });
       m.st.addLayer(c);
     });
   },
@@ -70,7 +75,7 @@ export const netlist = {
   controls: [{ key: "n", label: "Show", options: [["10", "10"], ["20", "20"], ["40", "40"]] }],
   defaults: { dir: "losing", n: "20" },
   title: o => (o.dir === "losing" ? "Stations losing bikes" : "Stations gaining bikes"),
-  sub: o => `${bandName(o).label}: ${o.dir === "losing" ? "departures minus arrivals" : "arrivals minus departures"}, bikes per day`,
+  sub: o => `${bandName(o).label}: change in bikes per day (arrivals − departures)${o.fixedBand ? " · click to open in Rebalancing" : ""}`,
   source: "hub/station_hourly.csv",
   render(body, o) {
     const flow = stationFlow(state.F, bandHours(o)), sign = o.dir === "losing" ? 1 : -1;
@@ -80,7 +85,7 @@ export const netlist = {
     barList(body, rows.map((x, i) => ({ key: x.id, rank: i + 1, value: x.v, valueText: (sign > 0 ? "−" : "+") + one(x.v),
       color: sign > 0 ? "var(--c-lose)" : "var(--c-gain)", label: stationName(x.id),
       sub: `${one(x.a.dep)} leave · ${one(x.a.arr)} arrive per day` })),
-      { selected: state.sel.station, onClick: r => setSel({ station: state.sel.station === r.key ? null : r.key, route: null }) });
+      { selected: state.sel.station, onClick: r => pick(r.key, o) });
   },
 };
 
@@ -144,7 +149,7 @@ export const netheat = {
   controls: [{ key: "n", label: "Stations", options: [["15", "15 most unbalanced"], ["25", "25 most unbalanced"], ["40", "40 most unbalanced"]] }],
   defaults: { n: "25" },
   title: () => "When each station drains or fills",
-  sub: () => "Net bikes per hour (red = more leave than arrive). Rows: the stations with the largest all-day imbalance. Click a row",
+  sub: () => "Change in bikes per hour (red = more leave than arrive). Rows: the stations with the largest all-day imbalance. Click a row",
   source: "hub/station_hourly.csv",
   render(body, o, ctx) {
     const flow = stationFlow(state.F), inBand = new Set(bandHours());
@@ -165,7 +170,7 @@ export const netheat = {
       a.byHour.forEach((d, h) => g.append("rect").attr("x", lw + h * cw).attr("y", y + .5).attr("width", Math.max(1, cw - 1.2)).attr("height", ch - 1.5).attr("rx", 2)
         .style("fill", color(d.dep - d.arr)).style("opacity", state.band === "all" || inBand.has(h) ? 1 : .3)
         .on("pointermove", ev => showTip(ev, tipHTML(`${stationName(id)} · ${hourRange(h)}`, [["Leaving / day", fmt.dec(d.dep)], ["Arriving / day", fmt.dec(d.arr)],
-          ["Net", signed(d.dep - d.arr), color(d.dep - d.arr)]], null, "Positive = the station loses bikes in this hour")))
+          ["Bike change", signed(d.arr - d.dep), color(d.dep - d.arr)]], null, "Minus = the station loses bikes in this hour")))
         .on("pointerleave", hideTip));
       if (on) svg.append("rect").attr("x", lw - 2).attr("y", y - .5).attr("width", W - lw - 4).attr("height", ch + .5).attr("rx", 3)
         .style("fill", "none").style("stroke", "var(--ink)").attr("stroke-width", 1.5);

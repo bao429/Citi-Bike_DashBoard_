@@ -116,8 +116,8 @@ function buildAbout() {
     <h3>How to read the numbers</h3>
     <ul>
       <li>Every filter applies to every chart. Clicking a bar, a station or a route filters or selects it everywhere.</li>
-      <li><b>Net flow</b> = departures − arrivals per day. Red stations lose bikes (risk of running empty), blue ones gain bikes
-        (risk of full docks). Departures count by the hour a trip starts, arrivals by the hour it ends.</li>
+      <li><b>Bike change</b> = arrivals − departures per day: a minus sign means the station loses bikes (red, risk of running
+        empty), a plus sign that it gains bikes (blue, risk of full docks). Departures count by the hour a trip starts, arrivals by the hour it ends.</li>
       <li><b>Per day</b> values divide by the matching calendar days, so a month with five Mondays doesn't look busier.</li>
       <li>Routes are directed (A→B and B→A are separate); round trips are left out of the rankings.</li>
       <li>Medians come from 1-minute bins (checked against exact values). Trips over 3 hours and false starts are removed.</li>
@@ -215,7 +215,7 @@ function draw(c) {
     if (!def.keep) c.body.innerHTML = "";
     const before = sizeOf(c);
     const width = Math.max(240, Math.floor(c.body.clientWidth || c.el.clientWidth - 24));
-    const height = Math.max(180, Math.floor(c.body.clientHeight || 300) - 4);
+    const height = Math.max(130, Math.floor(c.body.clientHeight || 300) - 4);
     const legend = document.createElement("div");
     try { def.render(c.body, opts, { width, height, legend }); }
     catch (e) { console.error(def.id, e); c.body.innerHTML = `<div class="empty">This chart hit an error: ${esc(e.message)}</div>`; }

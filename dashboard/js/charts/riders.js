@@ -236,7 +236,7 @@ export const durdist = {
     const yMax = cdf ? 1 : d3.max(live, s => Math.max(d3.max(s.p), s.tail)) * 1.08;
     const y = d3.scaleLinear().domain([0, yMax || .1]).nice().range([H - mg.b, mg.t]);
     gridY(svg, y, mg.l, W - mg.r, d3.format(".0%"), cdf ? 5 : 4);
-    const ticks = d3.range(0, X + 1, X > 30 ? 10 : 5);
+    const ticks = d3.range(0, X + 1, X > 30 ? 10 : 5).filter(d => cdf || x(X + .8) - x(d) > 28);   // keep clear of the N+ label
     svg.append("g").selectAll("text").data(ticks).join("text").attr("class", "tick-lab")
       .attr("x", d => x(d)).attr("y", H - mg.b + 16).attr("text-anchor", "middle").text(d => d + (d === X && cdf ? " min" : ""));
     if (!cdf) svg.append("text").attr("class", "tick-lab").attr("x", x(X + .8)).attr("y", H - mg.b + 16).attr("text-anchor", "middle").text(`${X}+`);

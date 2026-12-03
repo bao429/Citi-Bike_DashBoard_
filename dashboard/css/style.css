@@ -230,7 +230,22 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
 .boot pre { text-align: left; display: inline-block; background: var(--warn-bg); padding: 12px 16px; border-radius: 8px; white-space: pre-wrap; }
 
 /* smaller screens: stack the panels and let the page scroll instead of squeezing the charts */
-@media (max-width: 1100px), (max-height: 640px) {
+/* short laptop windows (e.g. 1366x768 minus browser bars): tighten the header and KPI strip, keep the one-screen layout */
+@media (max-height: 760px) {
+  .appbar { padding-top: 5px; padding-bottom: 5px; }
+  .brand span { display: none; }
+  .filters { padding-top: 4px; padding-bottom: 4px; }
+  .view { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+  .ws { gap: 8px; }
+  .kpi { padding: 5px 12px; }
+  .kpi .v { font-size: 19px; }
+  .kpi .v.sm { font-size: 15px; }
+  .kpi .s { display: none; }
+  .kpi .bar2 { margin-top: 2px; }
+  .card { padding: 8px 12px; gap: 4px; }
+  .map { min-height: 200px; }
+}
+@media (max-width: 1100px), (max-height: 520px) {
   body { height: auto; overflow: auto; }
   .ws { grid-template-columns: minmax(0, 1fr); }
   .stage > .card { min-height: 520px; }

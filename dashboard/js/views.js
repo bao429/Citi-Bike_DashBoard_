@@ -75,8 +75,8 @@ export const VIEWS = [
       { tab: "Busiest stations", chart: "topstations", opts: { measure: "dep", n: "20" } },
     ],
     side: [
-      { grow: 3, tabs: [{ tab: "Top routes", chart: "toproutes" }] },
-      { grow: 2, tabs: [{ tab: "By hour", chart: "routehour", opts: { split: "user" } },
+      { grow: 1, tabs: [{ tab: "Top routes", chart: "toproutes" }] },
+      { grow: 1, tabs: [{ tab: "By hour", chart: "routehour", opts: { split: "user" } },
                         { tab: "Summary", chart: "routesummary" },
                         { tab: "Who rides it", chart: "routegroup", opts: { dim: "user" } }] },
     ],

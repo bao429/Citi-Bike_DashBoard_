@@ -137,7 +137,7 @@ export const routehour = {
   id: "routehour", name: "Selected route by hour", group: "Routes",
   controls: [{ key: "split", label: "Split by", options: SPLITS.filter(s => s[0] !== "month") }],
   defaults: { split: "user" },
-  title: () => { const r = currentRoute(); return r ? `Selected route: ${routeTitle(r)}` : "Selected route"; },
+  title: () => { const r = currentRoute(); return r ? routeTitle(r) : "Selected route"; },   // the card tab says what is shown
   sub: () => (state.sel.route ? "Trips by the hour they started" : "Showing the top route; pick another in the list or on the map"),
   source: "hub/route_hourly.csv",
   render(body, o, ctx) {

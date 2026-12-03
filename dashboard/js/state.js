@@ -32,6 +32,7 @@ export function setFilter(patch) {
 export function resetFilters() {
   state.F = { months: new Set(allMonths), user: "all", bike: "all", day: "all" };
   state.sel = { route: null, station: null };
+  state.band = "all";
   writeHash();
   emit("filter");
 }

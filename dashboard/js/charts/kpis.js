@@ -69,11 +69,11 @@ const ITEMS = {
   },
   worst(F) {
     const t = d3.greatest(flowRows(F), ([, a]) => a.net);
-    return t && t[1].net > 0 ? { l: "Loses most bikes", v: stationName(t[0]).replace(/ - .*$/, ""), s: `−${fmt.dec(t[1].net)} bikes per day`, small: true } : { l: "Loses most bikes", v: "–", s: "" };
+    return t && t[1].net > 0 ? { l: "Loses most bikes", v: stationName(t[0]).replace(/ - .*$/, ""), s: `−${d3.format(",.1f")(t[1].net)} bikes per day`, small: true } : { l: "Loses most bikes", v: "–", s: "" };
   },
   worstgain(F) {
     const t = d3.least(flowRows(F), ([, a]) => a.net);
-    return t && t[1].net < 0 ? { l: "Gains most bikes", v: stationName(t[0]).replace(/ - .*$/, ""), s: `+${fmt.dec(-t[1].net)} bikes per day`, small: true } : { l: "Gains most bikes", v: "–", s: "" };
+    return t && t[1].net < 0 ? { l: "Gains most bikes", v: stationName(t[0]).replace(/ - .*$/, ""), s: `+${d3.format(",.1f")(-t[1].net)} bikes per day`, small: true } : { l: "Gains most bikes", v: "–", s: "" };
   },
   busiest(F) {
     const a = cubeAgg(F, r => r.date, "none");
