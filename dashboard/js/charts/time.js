@@ -1,4 +1,4 @@
-// Q2: How does Citi Bike usage vary over time?  (analysis: Khai · integrated into the hub: Bảo)
+// Q2: How does Citi Bike usage vary over time?  (analysis: Khải · integrated into the hub: Bảo)
 // Charts: trend (per day), hourly, weekday, monthly.
 
 import { D, cubeAgg, countDays, histograms, quantile } from "../data.js";

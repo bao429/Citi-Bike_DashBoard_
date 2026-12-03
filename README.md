@@ -15,9 +15,9 @@ panel. ⓘ **About** in the header explains the measures and the data source.
 |---|---|---|
 | **Overview** | What does the system look like right now? A summary card per workspace and plain-language highlights | team |
 | **Rebalancing** | Which stations lose or gain bikes, and at what time of day? | Bảo |
-| **Demand** | How does usage vary over time? *(course question 2)* | Khai |
+| **Demand** | How does usage vary over time? *(course question 2)* | Khải |
 | **Riders** | How do travel patterns differ between members and casual riders? *(course question 1)* | Hồng Ngọc |
-| **Routes** | What are the most common routes between stations? *(course question 3)* | Long (first version), Bảo |
+| **Routes** | What are the most common routes between stations? *(course question 3)* | Bảo |
 
 Data pipeline, shared filters and dashboard integration: Bảo.
 

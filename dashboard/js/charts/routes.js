@@ -1,4 +1,4 @@
-// Q3: What are the most common travel routes between stations?  (first analysis: Long · hub version: Bảo)
+// Q3: What are the most common travel routes between stations?  (analysis: Bảo)
 // Charts: Leaflet map, top routes, selected route by hour, route by group, route summary, top stations.
 // Routes are directed (A→B and B→A are different) and round trips (A→A) are left out of rankings.
 
