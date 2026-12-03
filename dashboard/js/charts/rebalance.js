@@ -4,7 +4,7 @@
 
 import { D, stationFlow, stationName, isLocal } from "../data.js";
 import { BANDS, BAND_OPTIONS, fmt, hourLabel, hourRange, cssVar } from "../theme.js";
-import { state, setSel, setBand, setView } from "../state.js";
+import { state, setSel, setBand } from "../state.js";
 import { barList, makeSvg, gridY, showTip, hideTip, tipHTML, empty, esc } from "../ui.js";
 import { ensureMap, SOURCE_NOTE } from "../basemap.js";
 
@@ -16,11 +16,8 @@ const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + one(Math.abs(v));
 const short = id => stationName(id).replace(/ - .*$/, "");
 /** Short names, falling back to the full name where two stations would read the same. */
 const labels = ids => { const c = d3.rollup(ids, v => v.length, short); return new Map(ids.map(id => [id, c.get(short(id)) > 1 ? stationName(id) : short(id)])); };
-/** Pick a station. From the Overview (fixed "all day" panels) this opens it on the Rebalancing tab. */
-const pick = (id, o) => {
-  if (o?.fixedBand && id) { setSel({ station: id, route: null }); setView("rebalancing"); }
-  else setSel({ station: state.sel.station === id ? null : id, route: null });
-};
+/** Select a station (clicking the selected one again clears it). */
+const pick = id => setSel({ station: state.sel.station === id ? null : id, route: null });
 const local = flow => [...flow.entries()].filter(([id]) => isLocal(id) && D.st.has(id));
 /** Diverging colour: red = losing bikes, blue = gaining bikes, neutral in between. */
 export function netColor(max) {

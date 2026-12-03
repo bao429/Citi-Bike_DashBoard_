@@ -2,6 +2,8 @@
 //   kpis   KPI tile ids (js/charts/kpis.js)
 //   stage  the big area: a list of { tab, chart, opts }; more than one entry shows small tabs to switch between them
 //   side   slots stacked on the right, each { grow, tabs: [{ tab, chart, opts }] } (grow = share of the height)
+//   grid   instead of stage + side (Overview): cards placed in named areas, see .ov-grid in style.css
+// Tab names are also drill-down targets (js/drill.js): rename them in both places.
 // What a viewer picks (sub-tab, Show / Split by...) is remembered in their browser.
 //
 // The course questions map to the tabs as follows (shown in "About this data"):
@@ -9,17 +11,12 @@
 
 export const VIEWS = [
   {
+    // a summary page: one card per workspace plus highlights; every number links to its detail (js/drill.js)
     id: "overview", tab: "Overview",
-    kpis: ["total", "perday", "avgdur", "member", "ebike", "peak"],
-    stage: [
-      { tab: "Net flow map", chart: "netmap", opts: { fixedBand: "all" } },
-      { tab: "Daily trips", chart: "trend", opts: { view: "timeline", measure: "trips", split: "user" } },
-      { tab: "Hour of day", chart: "hourly", opts: { measure: "perday", split: "user" } },
-    ],
-    side: [
-      { grow: 1, tabs: [{ tab: "Losing bikes", chart: "netlist", opts: { dir: "losing", n: "10", fixedBand: "all" } },
-                        { tab: "Gaining bikes", chart: "netlist", opts: { dir: "gaining", n: "10", fixedBand: "all" } },
-                        { tab: "Top routes", chart: "toproutes" }] },
+    kpis: ["total", "perday", "member", "ebike", "median", "peak"], kpiLinks: true,
+    grid: [
+      { area: "dem", chart: "ovdemand" }, { area: "rid", chart: "ovriders" }, { area: "hl", chart: "ovhighlights" },
+      { area: "reb", chart: "ovrebal" }, { area: "rou", chart: "ovroutes" },
     ],
   },
   {

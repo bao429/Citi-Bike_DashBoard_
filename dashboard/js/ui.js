@@ -69,7 +69,8 @@ export function topRounded(x, y, w, h, r = 4) {
 /**
  * Vertical bars. mode "stack" (additive measures) or "group" (side by side).
  * cfg: width, height, cats, catLabel, tickEvery, series [{key,label,color}], value(cat,key), yFmt, valueFmt,
- *      tipTitle(cat), onClick(cat), isDim(cat), annotate(cat,total) -> label, hint
+ *      tipTitle(cat), onClick(cat), isDim(cat), annotate(cat,total) -> label, hint,
+ *      mark (a category to point out, e.g. the hour someone clicked on the Overview)
  */
 export function barChart(el, c) {
   const W = c.width, H = c.height ?? 260, mg = { t: 22, r: 6, b: 26, l: 46 };
@@ -80,8 +81,13 @@ export function barChart(el, c) {
   const y = d3.scaleLinear().domain([0, d3.max(tot) || 1]).nice().range([H - mg.b, mg.t]);
   gridY(svg, y, mg.l, W - mg.r, c.yFmt);
   svg.append("line").attr("class", "baseline").attr("x1", mg.l).attr("x2", W - mg.r).attr("y1", y(0) + .5).attr("y2", y(0) + .5);
+  if (c.mark != null && c.cats.includes(c.mark)) {
+    const pad = x.step() * x.paddingInner() / 2;
+    svg.append("rect").attr("class", "mark-band").attr("x", x(c.mark) - pad).attr("width", x.bandwidth() + 2 * pad)
+      .attr("y", mg.t - 16).attr("height", H - mg.b - mg.t + 16).attr("rx", 4);
+  }
   const every = c.tickEvery ?? 1;
-  svg.append("g").selectAll("text").data(c.cats.filter((d, i) => i % every === 0)).join("text").attr("class", "tick-lab")
+  svg.append("g").selectAll("text").data(c.cats.filter((d, i) => i % every === 0 || d === c.mark)).join("text").attr("class", "tick-lab")
     .attr("x", d => x(d) + x.bandwidth() / 2).attr("y", H - mg.b + 16).attr("text-anchor", "middle").text(c.catLabel || String);
   const g = svg.append("g");
   c.cats.forEach((cat, i) => {
@@ -125,7 +131,8 @@ export function barChart(el, c) {
 
 /**
  * Lines over a numeric x. cfg: width, height, xDomain, xTicks [{x,label}], series [{key,label,color,dash,faded,points:[{x,y}]}],
- * yFmt, shade [x], step, tip(xv) -> html, xValues (sorted), yZero (start y at 0, default true)
+ * yFmt, shade [x], step, tip(xv) -> html, xValues (sorted), yZero (start y at 0, default true),
+ * onClick(xv), mark { x, label } (a vertical marker, e.g. the day someone clicked on the Overview)
  */
 export function lineChart(el, c) {
   const W = c.width, H = c.height ?? 260, mg = { t: 14, r: 10, b: 26, l: 46 };
@@ -139,6 +146,12 @@ export function lineChart(el, c) {
   gridY(svg, y, mg.l, W - mg.r, c.yFmt, 4);
   svg.append("g").selectAll("text").data(c.xTicks).join("text").attr("class", d => d.strong ? "lab-strong" : "tick-lab")
     .attr("x", d => x(d.x)).attr("y", H - mg.b + 16).attr("text-anchor", d => d.anchor || "middle").text(d => d.label);
+  if (c.mark && isFinite(x(c.mark.x))) {
+    svg.append("rect").attr("class", "mark-band").attr("x", x(c.mark.x) - Math.max(3, step / 2)).attr("width", Math.max(6, step))
+      .attr("y", mg.t).attr("height", H - mg.b - mg.t).attr("rx", 2);
+    svg.append("text").attr("class", "lab-strong halo").attr("x", Math.min(W - mg.r - 4, Math.max(mg.l + 4, x(c.mark.x))))
+      .attr("y", mg.t + 12).attr("text-anchor", x(c.mark.x) > W - 120 ? "end" : x(c.mark.x) < mg.l + 120 ? "start" : "middle").text(c.mark.label);
+  }
   const line = d3.line().defined(p => p.y != null && isFinite(p.y)).x(p => x(p.x)).y(p => y(p.y)).curve(d3.curveMonotoneX);
   for (const s of c.series) {
     svg.append("path").datum(s.points).attr("d", line).style("fill", "none").style("stroke", s.color)
@@ -153,7 +166,10 @@ export function lineChart(el, c) {
   const focus = svg.append("g").style("display", "none");
   focus.append("line").attr("y1", mg.t).attr("y2", H - mg.b).style("stroke", "var(--axis)");
   const dots = c.series.map(s => focus.append("circle").attr("r", 4).style("fill", s.color).style("stroke", "var(--surface)").attr("stroke-width", 2));
+  const nearest = ev => { const xv0 = x.invert(d3.pointer(ev)[0]); return c.xValues[d3.minIndex(c.xValues, v => Math.abs(v - xv0))]; };
   svg.append("rect").attr("x", mg.l).attr("y", mg.t).attr("width", W - mg.l - mg.r).attr("height", H - mg.t - mg.b).style("fill", "transparent")
+    .style("cursor", c.onClick ? "pointer" : null)
+    .on("click", ev => { if (c.onClick) { hideTip(); c.onClick(nearest(ev)); } })
     .on("pointermove", ev => {
       const [mx] = d3.pointer(ev), xv0 = x.invert(mx);
       const xv = c.xValues[d3.minIndex(c.xValues, v => Math.abs(v - xv0))];

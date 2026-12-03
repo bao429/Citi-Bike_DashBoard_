@@ -6,7 +6,7 @@ and which corridors carry the most trips.
 
 | Workspace | Question | Analysis |
 |---|---|---|
-| Overview | Where is the system out of balance today, and how busy is it? | all |
+| Overview | Summary of the other four, with highlights; every number opens its detail | all |
 | Rebalancing | Which stations lose or gain bikes, and at what time of day? | Bảo |
 | Demand | How does Citi Bike usage vary over time? (course question 2) | Khai |
 | Riders | How do travel patterns differ between user types? (course question 1) | Hồng Ngọc |
@@ -44,6 +44,11 @@ The processed tables are committed, so step 1 is only needed after changing the 
 - **One filter bar for everything.** Months, user type, bike type and weekday/weekend apply to every chart, including
   the map and route rankings. The URL keeps the workspace, the main chart, the filters and the selection, so you can
   share a link to a specific state.
+- **Drill-down from the Overview.** Every number, name and highlight on the Overview is a link. It opens the chart
+  that shows it, with the same filters, the station or route selected and the hour, day or month marked
+  (e.g. a station opens on "Station through the day"; "Peak hour 5 PM" opens Demand › Hour of day with 5 PM marked).
+  "← Overview" in the filter bar, or the browser's Back button, returns; ✕ clears the selection. The destinations are
+  listed in `js/drill.js`.
 - **Net flow** (Rebalancing) is departures minus arrivals per day: red stations lose bikes, blue ones fill up.
   Departures count by the hour a trip starts and arrivals by the hour it ends. *Time of day* (morning peak, midday,
   evening peak, night) limits the map, the lists and the KPIs to those hours. The suggested action for a station comes
@@ -83,12 +88,14 @@ dashboard/
   js/data.js           loads hub/*.csv and answers every query (no chart reads CSV directly)
   js/theme.js          dimensions, measures, colours, number formats (shared by everyone)
   js/ui.js             tooltip, legend, bar/line chart helpers
-  js/views.js          what each workspace shows (KPIs, main-chart tabs, side panel)
+  js/views.js          what each workspace shows (KPIs, main-chart tabs, side panel; Overview: summary cards)
+  js/drill.js          drill-down destinations: which workspace, chart and selection each Overview item opens
   js/basemap.js        shared Leaflet map (Esri grey canvas, OpenStreetMap fallback)
   js/charts/time.js    Q2 - trend, hour of day, day of week, by month, key facts
   js/charts/riders.js  Q1 - group comparison, summary, duration histogram, heatmaps, daily rhythm, mix by month, box plot
   js/charts/routes.js  Q3 - map, top routes, selected route, route summary, top stations
   js/charts/rebalance.js  net flow map, losing/gaining lists, station through the day, stations x hour, station detail
+  js/charts/overview.js  Overview summary cards (Demand, Riders, Rebalancing, Routes) and Highlights
   js/charts/kpis.js    KPI tiles (usage, riders, routes and rebalancing)
 ```
 

@@ -3,8 +3,8 @@
 // so a workspace fits the window and the page itself doesn't scroll on a normal screen.
 
 import { load, D, countDays, cubeAgg } from "./data.js";
-import { state, initState, subscribe, setFilter, resetFilters, setView, setTab } from "./state.js";
-import { DIMS, fmt, monthShort, BANDS } from "./theme.js";
+import { state, initState, subscribe, setFilter, resetFilters, setView, setTab, backFromDetail, clearDetail } from "./state.js";
+import { DIMS, fmt, monthShort, monthLong, BANDS, hourLabel, WD_LONG } from "./theme.js";
 import { CHARTS } from "./charts/index.js";
 import { VIEWS } from "./views.js";
 import { hideTip, esc } from "./ui.js";
@@ -84,10 +84,19 @@ function syncFilters() {
   const empty = D.meta.days_without_trips || [];
   $("fsum").innerHTML = `<b>${fmt.int(n)}</b> trips · <b>${countDays(state.F)}</b> days`
     + (empty.length ? ` <span class="warn" title="${esc(empty.join(", "))}">${empty.length} day(s) without trips</span>` : "");
-  const sel = [];
-  if (state.sel.station) sel.push(`Station: <b>${esc(D.st.get(state.sel.station)?.name ?? state.sel.station)}</b>`);
-  if (state.band !== "all" && ["rebalancing"].includes(state.view)) sel.push(`Hours: <b>${esc(BANDS[state.band].label)}</b>`);
-  $("fsel").innerHTML = sel.join(" · ");
+  // what is selected or pointed out; after a drill-down also the way back
+  const sel = [], name = id => esc((D.st.get(id)?.name ?? id).replace(/ - .*$/, "")), mk = state.mark;
+  if (state.sel.station) sel.push(`Station: <b>${name(state.sel.station)}</b>`);
+  if (state.sel.route && state.view === "routes") { const [a, b] = state.sel.route.split(">"); sel.push(`Route: <b>${name(a)} → ${name(b)}</b>`); }
+  if (state.band !== "all" && state.view === "rebalancing") sel.push(`Hours: <b>${esc(BANDS[state.band].label)}</b>`);
+  if (mk) sel.push(mk.h != null ? `Hour: <b>${hourLabel(mk.h)}</b>` : mk.d ? `Day: <b>${d3.timeFormat("%a %b %-d")(new Date(mk.d + "T00:00"))}</b>`
+    : mk.m ? `Month: <b>${esc(monthLong(mk.m))}</b>` : `Day: <b>${WD_LONG[mk.wd]}</b>`);
+  const from = state.from && state.from !== state.view ? VIEWS.find(v => v.id === state.from) : null;
+  $("fsel").innerHTML = (from ? `<button type="button" class="back-chip" id="back" title="Back to where you clicked">← ${esc(from.tab)}</button>` : "")
+    + (sel.length ? `<span class="sel-chip">${from ? "Showing " : ""}${sel.join(" · ")}`
+      + `${from || mk ? ` <button type="button" class="x" id="clear-detail" title="Clear the selection, stay here" aria-label="Clear the selection">✕</button>` : ""}</span>` : "");
+  $("back")?.addEventListener("click", backFromDetail);
+  $("clear-detail")?.addEventListener("click", clearDetail);
 }
 
 // ---------------------------------------------------------------- theme toggle and About
@@ -134,25 +143,36 @@ function renderView() {
   hideTip();
   const view = VIEWS.find(v => v.id === state.view) || VIEWS[0];
   syncTabs(); syncFilters();
-  $("view").innerHTML = `<section class="kpi-row" id="kpis"></section>
-    <section class="ws"><div class="stage" id="stage"></div><div class="side" id="side"></div></section>`;
+  $("view").innerHTML = `<section class="kpi-row" id="kpis"></section>` + (view.grid ? `<section class="ov-grid" id="grid"></section>`
+    : `<section class="ws"><div class="stage" id="stage"></div><div class="side" id="side"></div></section>`);
   cards.forEach(c => sizer.unobserve(c.body));
   cards = [];
-  addSlot($("kpis"), `${view.id}:kpis`, [{ chart: "kpis", opts: { items: view.kpis } }]);
-  addSlot($("stage"), `${view.id}:stage`, view.stage);
-  view.side.forEach((s, i) => {
-    const holder = document.createElement("div"); holder.className = "slot"; holder.style.flexGrow = s.grow ?? 1;
-    $("side").appendChild(holder);
-    addSlot(holder, `${view.id}:side${i}`, s.tabs);
+  addSlot($("kpis"), `${view.id}:kpis`, [{ chart: "kpis", opts: { items: view.kpis, links: !!view.kpiLinks } }]);
+  if (view.grid) view.grid.forEach(g => {
+    const holder = document.createElement("div"); holder.className = "slot"; holder.style.gridArea = g.area;
+    $("grid").appendChild(holder);
+    addSlot(holder, `${view.id}:${g.area}`, [{ chart: g.chart, opts: g.opts }]);
   });
+  else {
+    addSlot($("stage"), `${view.id}:stage`, view.stage);
+    view.side.forEach((s, i) => {
+      const holder = document.createElement("div"); holder.className = "slot"; holder.style.flexGrow = s.grow ?? 1;
+      $("side").appendChild(holder);
+      addSlot(holder, `${view.id}:side${i}`, s.tabs);
+    });
+  }
+  state.jump = null;   // a drill-down's tab choices apply to this render only
   drawAll();
 }
 
 /** A card showing one of several charts (tabs). The chosen tab is remembered per slot. */
 function addSlot(holder, key, tabs) {
   const isStage = key.endsWith(":stage");
-  const first = isStage && state.tab != null && state.tab < tabs.length ? state.tab : store.get(`cb-tab:${key}`, 0);
-  const slot = { key, tabs, i: Math.min(first, tabs.length - 1) };
+  // a drill-down names the tab to open in this slot; otherwise the link's tab, otherwise the viewer's last choice
+  const jumped = tabs.findIndex(t => t.tab === state.jump?.[key.split(":")[1]]);
+  if (jumped >= 0) store.set(`cb-tab:${key}`, jumped);
+  const first = jumped >= 0 ? jumped : isStage && state.tab != null && state.tab < tabs.length ? state.tab : store.get(`cb-tab:${key}`, 0);
+  const slot = { key, tabs, i: Math.min(first, tabs.length - 1), jumped: jumped >= 0 };
   if (isStage) setTab(slot.i);
   const def0 = CHARTS[tabs[slot.i].chart];
   const el = document.createElement("article");
@@ -175,6 +195,8 @@ function useTab(c) {
   const t = c.slot.tabs[c.slot.i];
   c.def = CHARTS[t.chart];
   c.key = `cb-opts:${c.slot.key}:${c.slot.i}:${t.chart}`;
+  // after a drill-down the chart opens as the workspace defines it (so what was clicked is visible), not with saved choices
+  if (c.slot.jumped) { store.set(c.key, null); c.slot.jumped = false; }
   c.opts = { ...c.def.defaults, ...t.opts, ...store.get(c.key, null), ...fixed(t.opts) };
   c.el.querySelectorAll(".card-tabs button").forEach(b => b.setAttribute("aria-selected", +b.dataset.i === c.slot.i));
   // a fresh body for every chart, so a map's Leaflet instance doesn't leak into the next tab

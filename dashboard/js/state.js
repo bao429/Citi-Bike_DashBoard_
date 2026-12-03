@@ -8,6 +8,9 @@ export const state = {
   topN: 10,
   tab: null,                              // main-chart tab of the current workspace (index), from the link
   band: "all",                            // time-of-day band for the rebalancing views (see BANDS in theme.js)
+  mark: null,                             // one thing to point out on arrival: { h: hour } | { d: "YYYY-MM-DD" } | { m: "YYYY-MM" } | { wd }
+  from: null,                             // workspace a drill-down came from ("overview"), for the back chip
+  jump: null,                             // tab names to open in each slot on the next render, e.g. { stage: "Map", side1: "By hour" }
 };
 
 const subs = new Set();
@@ -20,6 +23,7 @@ export function initState(months) {
   state.F.months = new Set(months);
   readHash();
   // only fires when someone edits the URL or pastes a link; our own updates use replaceState
+  // fires for pasted links and for Back / Forward between drill-downs (they change the hash)
   addEventListener("hashchange", () => { readHash(); emit("view"); });
 }
 
@@ -33,6 +37,7 @@ export function resetFilters() {
   state.F = { months: new Set(allMonths), user: "all", bike: "all", day: "all" };
   state.sel = { route: null, station: null };
   state.band = "all";
+  state.mark = null; state.from = null;
   writeHash();
   emit("filter");
 }
@@ -51,9 +56,44 @@ export function setSel(patch) {
 export function setTopN(n) { state.topN = n; writeHash(); emit("select"); }
 export function setTab(i) { state.tab = i; writeHash(); }
 export function setBand(b) { state.band = b; writeHash(); emit("select"); }
-export function setView(v) { if (state.view !== v) { state.view = v; state.tab = null; writeHash(); emit("view"); } }
+export function setView(v) {
+  if (state.view === v) return;
+  state.view = v; state.tab = null; state.mark = null; state.from = null;
+  writeHash(); emit("view");
+}
+/**
+ * Drill-down: open a workspace on the chart that explains something, with it selected.
+ *   view    workspace id
+ *   tabs    tab names per slot: { stage: "Station through the day", side0: "Gaining bikes", side1: "By hour" }
+ *   select  { station } or { route }  (anything not given is cleared)
+ *   band    time-of-day band (default: all day)
+ *   mark    what to point out on the chart ({ h }, { d }, { m }, { wd })
+ * Filters are kept, so the numbers match what was clicked. Each jump is a browser history entry, so Back returns.
+ */
+export function openDetail({ view, tabs = {}, select = {}, band = "all", mark = null }) {
+  state.from = state.view;
+  state.view = view; state.tab = null; state.jump = tabs;
+  state.sel = { route: select.route ?? null, station: select.station ?? null };
+  state.band = band; state.mark = mark;
+  writeHash(true);
+  emit("view");
+}
+/** Leave a drill-down: back to where it came from (browser Back when we pushed the entry ourselves). */
+export function backFromDetail() {
+  if (history.state?.drill) { history.back(); return; }   // the entry we pushed: Back restores the page before it
+  const to = state.from || "overview";
+  state.sel = { route: null, station: null }; state.band = "all";
+  state.view = to; state.tab = null; state.mark = null; state.from = null;
+  writeHash(); emit("view");
+}
+/** Clear what a drill-down selected or marked, but stay on this workspace. */
+export function clearDetail() {
+  state.sel = { route: null, station: null }; state.mark = null; state.from = null; state.band = "all";
+  writeHash(); emit("filter");
+}
 
-function writeHash() {
+
+function writeHash(push = false) {
   const F = state.F, p = new URLSearchParams();
   if (F.months.size !== allMonths.length) p.set("m", [...F.months].sort().join(","));
   if (F.user !== "all") p.set("u", F.user);
@@ -64,8 +104,10 @@ function writeHash() {
   if (state.topN !== 10) p.set("n", state.topN);
   if (state.band !== "all") p.set("t", state.band);
   if (state.tab != null) p.set("c", state.tab);
-  const qs = p.toString();
-  history.replaceState(null, "", "#" + state.view + (qs ? "?" + qs : ""));
+  if (state.mark) { const [k, v] = Object.entries(state.mark)[0]; p.set("k", `${k}:${v}`); }
+  if (state.from) p.set("f", state.from);
+  const qs = p.toString(), url = "#" + state.view + (qs ? "?" + qs : "");
+  if (push) history.pushState({ drill: true }, "", url); else history.replaceState(history.state, "", url);
 }
 function readHash() {
   const [view, qs] = location.hash.replace(/^#/, "").split("?");
@@ -82,4 +124,8 @@ function readHash() {
   state.topN = [5, 10, 20, 30].includes(+p.get("n")) ? +p.get("n") : 10;
   state.band = ["am", "mid", "pm", "night"].includes(p.get("t")) ? p.get("t") : "all";
   state.tab = /^\d+$/.test(p.get("c") || "") ? +p.get("c") : null;
+  const [mk, mv] = (p.get("k") || "").split(":");
+  state.mark = { h: /^\d+$/.test(mv) ? { h: +mv } : null, wd: /^\d$/.test(mv) ? { wd: +mv } : null,
+    d: /^\d{4}-\d\d-\d\d$/.test(mv) ? { d: mv } : null, m: /^\d{4}-\d\d$/.test(mv) ? { m: mv } : null }[mk] || null;
+  state.from = ["overview"].includes(p.get("f")) ? p.get("f") : null;
 }

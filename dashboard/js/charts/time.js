@@ -61,8 +61,9 @@ export const trend = {
     const P = [...pos.values()];
     series.forEach(s => { s.points = P.map(({ x, d }) => ({ x, y: dayOK(d) ? value(agg.get(d.date)?.get(s.key), o.measure) : null, d })); });
     legend(ctx.legend, series, "line");
+    const mk = state.mark?.d && P.find(p => p.d.date === state.mark.d);
     lineChart(body, { width: ctx.width, height: ctx.height, label: "Trips per day", xDomain: [0, Math.max(1, i - 1)], xValues: P.map(p => p.x),
-      series, xTicks: ticks, shade, yFmt: M.axis,
+      series, xTicks: ticks, shade, yFmt: M.axis, mark: mk ? { x: mk.x, label: d3.timeFormat("%a %b %-d")(new Date(mk.d.date + "T00:00")) } : null,
       tip: xv => {
         const p = P.find(q => q.x === xv); if (!p || !dayOK(p.d)) return null;
         const rows = series.map(s => [s.label, M.fmt(s.points.find(q => q.x === xv).y), series.length > 1 ? s.color : null]);
@@ -73,7 +74,7 @@ export const trend = {
 };
 
 // ---------------------------------------------------------------- shared bar renderer for hour / weekday / month
-function timeBars(body, o, ctx, { cats, xOf, catLabel, tickEvery, dayC, tipTitle, label, onClick, annotate, isDim, group }) {
+function timeBars(body, o, ctx, { cats, xOf, catLabel, tickEvery, dayC, tipTitle, label, onClick, annotate, isDim, group, mark = null }) {
   const F = state.F, M = MEASURES[o.measure], series = seriesFor(o.split, F);
   legend(ctx.legend, series);
   let value2;
@@ -84,7 +85,7 @@ function timeBars(body, o, ctx, { cats, xOf, catLabel, tickEvery, dayC, tipTitle
     const agg = cubeAgg(F, xOf, o.split);
     value2 = (c, k) => value(agg.get(c)?.get(k), o.measure, countDays(F, { ...dayC(c), ...splitDays(o.split, k) }));
   }
-  barChart(body, { width: ctx.width, height: ctx.height || 260, label, cats, catLabel, tickEvery, series, value: value2,
+  barChart(body, { width: ctx.width, height: ctx.height || 260, label, cats, catLabel, tickEvery, series, value: value2, mark,
     // per-day averages of different months or day types don't add up, so those sit side by side
     mode: M.additive && !group && !(o.measure === "perday" && (o.split === "month" || o.split === "day")) ? "stack" : "group", yFmt: M.axis, valueFmt: M.fmt, tipTitle, onClick, isDim,
     annotate: annotate && M.additive ? annotate : null,
@@ -103,7 +104,7 @@ export const hourly = {
   source: "hub/trips_cube.csv",
   render(body, o, ctx) {
     timeBars(body, o, ctx, { cats: d3.range(24), xOf: r => r.h, catLabel: hourLabel, tickEvery: ctx.width < 520 ? 6 : 3, dayC: () => ({}),
-      tipTitle: hourRange, label: "Trips by hour of day", annotate: h => `Peak ${hourLabel(h)}` });
+      tipTitle: hourRange, label: "Trips by hour of day", annotate: h => `Peak ${hourLabel(h)}`, mark: state.mark?.h ?? null });
   },
 };
 
@@ -121,7 +122,7 @@ export const weekday = {
     timeBars(body, o, ctx, { cats: d3.range(7), xOf: r => r.wd, catLabel: w => WD[w], dayC: wd => ({ wd }),
       tipTitle: w => `${WD_LONG[w]}s (${countDays(state.F, { wd: w })} in selection)`, label: "Trips by day of week",
       isDim: w => state.F.day !== "all" && (w >= 5 ? "weekend" : "weekday") !== state.F.day,
-      onClick: w => toggleDim("day", w >= 5 ? "weekend" : "weekday") });
+      onClick: w => toggleDim("day", w >= 5 ? "weekend" : "weekday"), mark: state.mark?.wd ?? null });
   },
 };
 
@@ -139,7 +140,7 @@ export const monthly = {
     const cats = D.months.filter(m => state.F.months.has(m));
     if (!cats.length) return empty(body, "No months selected.");
     timeBars(body, o, ctx, { cats, xOf: r => r.m, catLabel: monthShort, dayC: m => ({ m }),
-      tipTitle: m => monthLong(m), label: "Trips by month", group: true, onClick: m => toggleDim("months", m) });
+      tipTitle: m => monthLong(m), label: "Trips by month", group: true, onClick: m => toggleDim("months", m), mark: state.mark?.m ?? null });
   },
 };
 
