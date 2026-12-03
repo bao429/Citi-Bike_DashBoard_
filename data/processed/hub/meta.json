@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-01 12:21",
+  "source": "data\\processed\\trips_clean.parquet",
+  "kept_trips": 342730,
+  "trips_with_end_station": 341577,
+  "round_trips": 11244,
+  "trips_without_end_station": 1153,
+  "months": [
+    "2025-01",
+    "2025-04",
+    "2025-07",
+    "2025-10"
+  ],
+  "route_hourly_top_n": 30,
+  "tables": {
+    "trips_cube": {
+      "rows": 10899,
+      "kb": 461.1
+    },
+    "duration_bins": {
+      "rows": 3048,
+      "kb": 125.5
+    },
+    "station_activity": {
+      "rows": 3261,
+      "kb": 156.0
+    },
+    "routes": {
+      "rows": 73591,
+      "kb": 4061.3
+    },
+    "route_hourly": {
+      "rows": 39930,
+      "kb": 2083.2
+    }
+  }
+}

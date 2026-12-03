@@ -8,7 +8,8 @@ tables for the dashboard. The web page loads only these summary tables, never th
 - Source: https://s3.amazonaws.com/tripdata/index.html (NYCBS Data Use Policy)
 - Files used: the Jersey City / Hoboken files for January, April, July and October 2025
   (`JC-202501-…`, `JC-202504-…`, `JC-202507-…`, `JC-202510-…`).
-- Put the four zips in `data/raw/`. That folder is in `.gitignore`: **do not commit raw data.**
+- Download them from https://s3.amazonaws.com/tripdata/ (October is named `JC-202510-citibike-tripdata.zip`,
+  without `.csv`) and put the four zips in `data/raw/`. That folder is in `.gitignore`: **do not commit raw data.**
 
 ## Run
 
@@ -19,8 +20,14 @@ python3 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r preprocessing/requirements.txt
 
-python preprocessing/citibike_prep.py --input data/raw/JC-2025*.zip --out data/processed
+python preprocessing/run_pipeline.py        # all steps: citibike_prep -> user_type_prep -> hub_tables
 ```
+
+`run_pipeline.py` runs these three scripts in order (each can also be run on its own):
+
+1. `citibike_prep.py --input data/raw/*.zip --out data/processed` cleans the trips
+2. `user_type_prep.py` builds the user-type tables in `summary/`
+3. `hub_tables.py` builds the dashboard tables in `data/processed/hub/` (see below)
 
 It takes a few seconds. Output:
 
@@ -73,3 +80,21 @@ peaks at 08:00 and 17:00 fit local New York time, so they are treated as local t
 | `--memory-limit` | 2GB | DuckDB memory limit |
 | `--threads` | 0 | 0 = DuckDB default |
 | `--keep-work` | off | Keep the extracted CSVs and `trips.duckdb` for extra queries |
+
+## Dashboard tables (`data/processed/hub/`)
+
+Written by `hub_tables.py` from `trips_clean.parquet`. Every table is checked to add up to the cleaned trips
+(342,730), or to the trips with an end station (341,577) for the route tables.
+
+| File | Columns |
+|---|---|
+| `trips_cube.csv` | date, hour, member_type, rideable_type, trips, duration_sum_min |
+| `duration_bins.csv` | month, day_type, member_type, rideable_type, minute, trips (1-minute bins) |
+| `station_activity.csv` | station_id, month, day_type, member_type, rideable_type, departures, arrivals |
+| `routes.csv` | start_station_id, end_station_id, month, day_type, member_type, rideable_type, trips, duration_sum_min |
+| `route_hourly.csv` | as routes, plus hour; only pairs that reach the top 30 under some filter |
+| `meta.json` | row counts, build time, round trips (11,244) and trips without an end station (1,153) |
+
+All columns use the same four filter dimensions (month, day type, user type, bike type), so every dashboard filter
+works on every chart. `routes.csv` keeps every directed pair, including round trips; the dashboard leaves round
+trips out of the rankings.

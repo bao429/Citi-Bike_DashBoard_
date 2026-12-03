@@ -1,7 +1,7 @@
 # Citi Bike preprocessing profile
 
-Inputs: JC-202501-citibike-tripdata.zip, JC-202504-citibike-tripdata.zip, JC-202507-citibike-tripdata.zip, JC-202510-citibike-tripdata.zip  
-DuckDB 2.0.0, memory_limit=2GB
+Inputs: JC-202501-citibike-tripdata.csv.zip, JC-202504-citibike-tripdata.csv.zip, JC-202507-citibike-tripdata.csv.zip, JC-202510-citibike-tripdata.zip  
+DuckDB 1.5.6, memory_limit=2GB
 
 ## 1. Files
 
@@ -9,12 +9,12 @@ Zip members (`used` = read as data; __MACOSX/._ resource files are skipped):
 
 | zip | member | bytes | used |
 |---|---|---|---|
-| JC-202501-citibike-tripdata.zip | JC-202501-citibike-tripdata.csv | 11,081,709 | True |
-| JC-202501-citibike-tripdata.zip | __MACOSX/._JC-202501-citibike-tripdata.csv | 618 | False |
-| JC-202504-citibike-tripdata.zip | JC-202504-citibike-tripdata.csv | 17,826,013 | True |
-| JC-202504-citibike-tripdata.zip | __MACOSX/._JC-202504-citibike-tripdata.csv | 562 | False |
-| JC-202507-citibike-tripdata.zip | JC-202507-citibike-tripdata.csv | 23,270,404 | True |
-| JC-202507-citibike-tripdata.zip | __MACOSX/._JC-202507-citibike-tripdata.csv | 562 | False |
+| JC-202501-citibike-tripdata.csv.zip | JC-202501-citibike-tripdata.csv | 11,081,709 | True |
+| JC-202501-citibike-tripdata.csv.zip | __MACOSX/._JC-202501-citibike-tripdata.csv | 618 | False |
+| JC-202504-citibike-tripdata.csv.zip | JC-202504-citibike-tripdata.csv | 17,826,013 | True |
+| JC-202504-citibike-tripdata.csv.zip | __MACOSX/._JC-202504-citibike-tripdata.csv | 562 | False |
+| JC-202507-citibike-tripdata.csv.zip | JC-202507-citibike-tripdata.csv | 23,270,404 | True |
+| JC-202507-citibike-tripdata.csv.zip | __MACOSX/._JC-202507-citibike-tripdata.csv | 562 | False |
 | JC-202510-citibike-tripdata.zip | JC-202510-citibike-tripdata.csv | 22,646,140 | True |
 | JC-202510-citibike-tripdata.zip | __MACOSX/._JC-202510-citibike-tripdata.csv | 598 | False |
 
@@ -65,7 +65,7 @@ Raw text of `started_at` / `ended_at` checked against `YYYY-MM-DD HH:MM:SS(.fff)
 
 | n | started_iso | ended_iso | am_pm_or_offset | example |
 |---|---|---|---|---|
-| 344095 | 344095 | 344095 | 0 | 2025-04-17 13:19:09.286 |
+| 344095 | 344095 | 344095 | 0 | 2025-07-20 20:19:46.230 |
 
 Range of parsed timestamps:
 
@@ -316,4 +316,4 @@ Preview, member vs casual:
 | member | 267,597 | 78.1 | 5.52 | 20.7 |
 
 
-_Run time: 4.2 s._
+_Run time: 14.4 s._
