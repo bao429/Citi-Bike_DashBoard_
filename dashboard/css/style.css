@@ -192,8 +192,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
 /* ---------- map */
 .map { height: 470px; border-radius: 8px; overflow: hidden; background: var(--grid); }
 .leaflet-container { font-family: var(--font); background: var(--grid); }
-.map .leaflet-tile-pane { filter: grayscale(.55) contrast(.95) brightness(1.03); }
-.map.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.6) brightness(.8) contrast(.9); }
+.map.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.6) brightness(.8) contrast(.9); }   /* only for the OSM fallback */
 .leaflet-control-attribution { font-size: 10px; }
 .st-dot { fill: var(--c-stop); fill-opacity: .7; stroke: var(--surface); stroke-width: 1.5; cursor: pointer; }
 .st-dot.on { fill: var(--ink); fill-opacity: 1; stroke-width: 2.5; }

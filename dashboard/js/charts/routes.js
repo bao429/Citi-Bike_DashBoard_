@@ -21,8 +21,20 @@ const routeTitle = r => `${shortName(r.s)} → ${shortName(r.e)}`;
 const hoverRoute = key => dispatchEvent(new CustomEvent("cb:hover-route", { detail: key }));
 
 // ---------------------------------------------------------------- map
-// Standard OpenStreetMap tiles (no key needed). Dark mode inverts them with a CSS filter (see .map.dark in style.css).
-const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+// Basemap: Esri's light / dark grey canvas (no key needed, a real dark style instead of inverted light tiles) with
+// its label layer on top. The grey base keeps the coloured stations and routes in front. Some networks can't reach
+// one tile server (tile.openstreetmap.org doesn't resolve on some), so if Esri tiles fail we switch to OSM once.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+const TILES = {
+  esri: dark => [`${ESRI}World_${dark ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+                 `${ESRI}World_${dark ? "Dark" : "Light"}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`],
+  osm: () => ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+};
+const ATTR = {
+  esri: 'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  osm: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+};
+let tileSource = "esri";
 const isDark = () => {
   const t = document.documentElement.dataset.theme;
   return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -37,7 +49,7 @@ export const map = {
   defaults: { size: "dep", stations: "all" },
   title: () => "Route map",
   sub: () => "Click a station to show only its routes. Click a line or a ranked route to select it.",
-  source: "hub/station_activity.csv, hub/routes.csv, summary/stations.csv · map © OpenStreetMap contributors",
+  source: "hub/station_activity.csv, hub/routes.csv, summary/stations.csv · basemap © Esri, © OpenStreetMap contributors",
   render(body, o) {
     let m = body._m;
     if (!m) {
@@ -49,15 +61,26 @@ export const map = {
       const lmap = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
       const nj = [...D.st.values()].filter(s => /^(JC|HB)/.test(s.id) && isFinite(s.lat));
       lmap.fitBounds(L.latLngBounds(nj.map(s => [s.lat, s.lon])), { padding: [18, 18] });
+      const lp = lmap.createPane("labels");   // street names above the basemap but below stations and routes
+      lp.style.zIndex = 350; lp.style.pointerEvents = "none";
       m = body._m = { map: lmap, tiles: null, dark: null, st: L.layerGroup().addTo(lmap), rt: L.layerGroup().addTo(lmap), routes: [] };
       lmap.on("zoomend", () => drawRoutes(m));
       const onHover = e => { if (!el.isConnected) return removeEventListener("cb:hover-route", onHover); drawRoutes(m, e.detail); };
       addEventListener("cb:hover-route", onHover);
       lmap.getContainer().addEventListener("pointerleave", hideTip);
     }
-    if (!m.tiles) m.tiles = L.tileLayer(TILES, { maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m.map);
-    m.map.getContainer().classList.toggle("dark", isDark());
+    const dark = isDark();
+    if (!m.tiles || m.dark !== dark || m.source !== tileSource) {   // (re)load the basemap when the theme or source changes
+      if (m.tiles) m.map.removeLayer(m.tiles);
+      let failed = 0;
+      const [base, labels] = TILES[tileSource](dark);
+      const layers = [L.tileLayer(base, { maxZoom: 19, maxNativeZoom: 16, attribution: ATTR[tileSource] })
+        .on("tileerror", () => { if (++failed === 4 && tileSource === "esri") { tileSource = "osm"; map.render(body, o); } })];
+      if (labels) layers.push(L.tileLayer(labels, { maxZoom: 19, maxNativeZoom: 16, pane: "labels", opacity: .8 }));
+      m.tiles = L.layerGroup(layers).addTo(m.map);
+      m.dark = dark; m.source = tileSource;
+    }
+    m.map.getContainer().classList.toggle("dark", dark && tileSource === "osm");
     m.map.invalidateSize();
 
     // routes first, so the station layer can be limited to the stations they touch
