@@ -1,21 +1,23 @@
-// Chart registry. To add a chart: write a definition (see any file in this folder) and list it here.
+// Chart registry. To add a chart: write a definition (see any file in this folder), list it here and place it in
+// a workspace in views.js.
 //
 // A chart definition:
-//   id, name, group           registry key, name in the Explore picker, picker group
+//   id, name, group           registry key, display name, which question it belongs to
 //   controls                  [{ key, label, options: [[value, label]], when?(opts), get?(), set?(v) }]
+//                             (get/set: the control mirrors global state, e.g. the time-of-day band)
 //   defaults                  default option values
 //   title(opts), sub(opts)    card heading and one-line description
-//   source                    which table(s) feed it (shown in the card footer)
-//   render(body, opts, ctx)   draw into body; ctx = { width, legend (element) }
+//   source                    which table(s) feed it (shown in the card's ⓘ tooltip)
+//   render(body, opts, ctx)   draw into body; ctx = { width, height, legend (element) }. Charts fill ctx.height;
+//                             lists and tables may be taller (their panel scrolls).
 //   keep, bare                keep body between renders (maps) / draw without a card frame (KPI tiles)
 
 import { kpis } from "./kpis.js";
-import { trend, hourly, weekday, monthly } from "./time.js";
+import { trend, hourly, weekday, monthly, demandfacts } from "./time.js";
 import { share, box, summary, heatmap, durdist, hourshare, monthmix } from "./riders.js";
 import { map, toproutes, routehour, routegroup, routesummary, topstations } from "./routes.js";
+import { netmap, netlist, stationprofile, netheat, stationfacts } from "./rebalance.js";
 
-export const CHARTS = Object.fromEntries([kpis, trend, hourly, weekday, monthly, share, summary, durdist, heatmap, hourshare, monthmix, box,
-  map, toproutes, routehour, routegroup, routesummary, topstations].map(c => [c.id, c]));
-
-/** Charts offered in the Explore picker, grouped by research question. */
-export const PICKER = ["Time", "Riders", "Routes"].map(g => [g, Object.values(CHARTS).filter(c => c.group === g)]);
+export const CHARTS = Object.fromEntries([kpis, trend, hourly, weekday, monthly, demandfacts, share, summary, durdist, heatmap,
+  hourshare, monthmix, box, map, toproutes, routehour, routegroup, routesummary, topstations,
+  netmap, netlist, stationprofile, netheat, stationfacts].map(c => [c.id, c]));

@@ -1,6 +1,6 @@
 // Q1: How do travel patterns differ between user types?  (analysis: Hồng Ngọc · integrated into the hub: Bảo)
 // Charts: share bars, summary table, duration histogram/CDF, weekday x hour heatmaps, daily rhythm by group,
-// group mix by month, and a box plot (Explore only; the team chose the histogram as the main duration chart).
+// group mix by month, and a box plot (a tab behind the histogram, which the team chose as the main duration chart).
 // These charts COMPARE the values of one dimension, so they ignore that dimension's filter and fade the
 // values the filter leaves out instead of hiding them.
 
@@ -56,7 +56,7 @@ export const box = {
   source: "hub/duration_bins.csv (1-minute bins)",
   render(body, o, ctx) {
     const F = state.F, vals = valuesOf(o.dim), hists = histograms(F, o.dim, ignoreOwn(o.dim));
-    const YMAX = +o.range, W = ctx.width, H = 290, mg = { t: 24, r: 10, b: 30, l: 46 };
+    const YMAX = +o.range, W = ctx.width, H = ctx.height, mg = { t: 24, r: 10, b: 30, l: 46 };
     const svg = makeSvg(body, W, H, "Trip duration box plot");
     const x = d3.scaleBand().domain(vals).range([mg.l, W - mg.r]).padding(0.35);
     const y = d3.scaleLinear().domain([0, YMAX]).range([H - mg.b, mg.t]);
@@ -165,8 +165,10 @@ export const heatmap = {
     const vmax = d3.max(vals.flat()) || 1;
     const color = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar("--heat-0"), cssVar("--heat-1"), cssVar("--heat-2")])).domain([0, vmax]);
     const vf = o.metric === "share" ? d3.format(".2%") : o.metric === "perday" ? fmt.dec : fmt.int;
-    const W = ctx.width, cols = facets.length > 1 && W >= 720 ? 2 : 1, pw = (W - (cols - 1) * 28) / cols;
-    const lw = 36, ch = 22, top = 24, cw = (pw - lw) / 24, H = top + 7 * ch + 24;
+    // fill the card: maps side by side when wide enough, cell height from the space left after the legend
+    const W = ctx.width, cols = facets.length > 1 && W >= 720 ? 2 : 1, pw = (W - (cols - 1) * 28) / cols, rowsOfMaps = Math.ceil(facets.length / cols);
+    const lw = 36, top = 24, cw = (pw - lw) / 24;
+    const ch = Math.max(14, Math.min(cw * 1.6, ((ctx.height - 48 - rowsOfMaps * (top + 24) - (rowsOfMaps - 1) * 18) / rowsOfMaps) / 7)), H = top + 7 * ch + 24;
     const wrap = d3.select(body).append("div").style("display", "grid").style("gap", "18px 28px").style("grid-template-columns", `repeat(${cols}, minmax(0,1fr))`);
     facets.forEach((f, fi) => {
       const svg = makeSvg(wrap.node(), pw, H, `${nameOf(o.facet, f)} trips by weekday and hour`);
@@ -228,7 +230,7 @@ export const durdist = {
     legend(ctx.legend, series, cdf ? "line" : "sw");
     if (!live.length) { body.innerHTML = `<div class="empty">No trips match the filters.</div>`; return; }
 
-    const W = ctx.width, H = 250, mg = { t: 14, r: 12, b: 30, l: 46 };
+    const W = ctx.width, H = Math.max(200, ctx.height - 40), mg = { t: 14, r: 12, b: 30, l: 46 };   // room for the note below
     const svg = makeSvg(body, W, H, cdf ? "Cumulative trip duration" : "Trip duration histogram");
     const x = d3.scaleLinear().domain([0, cdf ? X : X + 1.6]).range([mg.l, W - mg.r]);
     const yMax = cdf ? 1 : d3.max(live, s => Math.max(d3.max(s.p), s.tail)) * 1.08;
@@ -300,7 +302,7 @@ export const hourshare = {
         points: d3.range(24).map(h => ({ x: h, y: tot ? (agg.get(h)?.get(v)?.n || 0) / tot : null })) };
     });
     legend(ctx.legend, series, "line");
-    lineChart(body, { width: ctx.width, height: 250, label: "Share of trips by start hour", xDomain: [0, 23], xValues: d3.range(24), series,
+    lineChart(body, { width: ctx.width, height: ctx.height, label: "Share of trips by start hour", xDomain: [0, 23], xValues: d3.range(24), series,
       xTicks: [0, 3, 6, 9, 12, 15, 18, 21].map(h => ({ x: h, label: hourLabel(h) })), yFmt: d3.format(".0%"),
       tip: h => tipHTML(hourRange(h), series.map(s => [s.label, s.tot ? d3.format(".1%")(s.points[h].y) : "–", s.color]), null, "Share of the group's trips in the selection") });
   },
@@ -320,7 +322,7 @@ export const monthmix = {
     const series = vals.map(v => ({ key: v, label: nameOf(o.dim, v), color: colorOf(o.dim, v) }));
     legend(ctx.legend, series);
     D.months.forEach(m => counts.set(m, d3.sum(vals, v => agg.get(m)?.get(v)?.n || 0)));
-    barChart(body, { width: ctx.width, height: 250, label: "Group mix by month", cats: D.months, catLabel: monthShort, series, mode: "stack",
+    barChart(body, { width: ctx.width, height: ctx.height, label: "Group mix by month", cats: D.months, catLabel: monthShort, series, mode: "stack",
       value: (m, v) => (counts.get(m) ? (agg.get(m)?.get(v)?.n || 0) / counts.get(m) : 0),
       yFmt: d3.format(".0%"), valueFmt: d3.format(".1%"), tipTitle: m => `${monthLong(m)} · ${fmt.int(counts.get(m))} trips`,
       isDim: m => !F.months.has(m), onClick: m => toggleDim("months", m) });

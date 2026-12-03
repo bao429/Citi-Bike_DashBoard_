@@ -87,6 +87,7 @@ stations without valid coordinates and the route trips that cannot be drawn on t
 | `hub/trips_cube.csv` | dashboard | date, hour, member_type, rideable_type, trips, duration_sum_min |
 | `hub/duration_bins.csv` | dashboard | month, day_type, member_type, rideable_type, minute, trips (1-minute bins) |
 | `hub/station_activity.csv` | dashboard | station_id, month, day_type, member_type, rideable_type, departures, arrivals |
+| `hub/station_hourly.csv` | dashboard | station_id, month, day_type, member_type, rideable_type, hour, departures (by start hour), arrivals (by end hour) |
 | `hub/routes.csv` | dashboard | start_station_id, end_station_id, month, day_type, member_type, rideable_type, trips, duration_sum_min |
 | `hub/route_hourly.csv` | dashboard | as routes, plus hour; only pairs that reach the top 30 under some filter |
 | `hub/meta.json` | dashboard | row counts, build time, calendar and the checks above |
@@ -94,6 +95,9 @@ stations without valid coordinates and the route trips that cannot be drawn on t
 - `day_type` is `weekday` (Mon–Fri) or `weekend` (Sat–Sun).
 - In `station_activity.csv` departures and arrivals are both counted by the trip's start time, so they follow the
   same filters.
+- In `station_hourly.csv` departures count by the hour a trip starts and arrivals by the hour it ends (month, day type
+  and the other filters still come from the start), so the dashboard can show when a station actually loses or gains
+  bikes. The pipeline checks that departures add up to the kept trips and arrivals to the trips with an end station.
 - Routes are directed: A→B and B→A are separate rows. `hub/routes.csv` keeps every pair, round trips included; the
   dashboard leaves round trips out of the rankings.
 - All hub tables share the same four filter dimensions (month, day type, user type, bike type), so every dashboard

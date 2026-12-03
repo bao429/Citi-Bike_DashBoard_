@@ -4,7 +4,7 @@
 import { D, cubeAgg, countDays, histograms, quantile } from "../data.js";
 import { DIMS, SPLITS, MEASURES, colorOf, dashOf, measureOptions, seriesFor, fmt, hourLabel, hourRange, WD, WD_LONG, monthShort, monthLong } from "../theme.js";
 import { state, toggleDim } from "../state.js";
-import { barChart, lineChart, legend, tipHTML, empty } from "../ui.js";
+import { barChart, lineChart, legend, tipHTML, empty, esc } from "../ui.js";
 
 /** Value of a measure for one cell. denom = number of calendar days behind the cell (for per-day averages). */
 function value(a, measure, denom) {
@@ -37,7 +37,7 @@ export const trend = {
       const series = months.map(m => ({ key: m, label: monthShort(m), color: colorOf("month", m), dash: dashOf("month", m),
         points: D.calendar.filter(d => d.m === m).map(d => ({ x: d.day, y: dayOK(d) ? value(agg.get(d.date)?.get("all"), o.measure) : null, d })) }));
       legend(ctx.legend, series, "line");
-      lineChart(body, { width: ctx.width, height: 270, label: "Trips per day by month", xDomain: [1, 31], xValues: d3.range(1, 32), series,
+      lineChart(body, { width: ctx.width, height: ctx.height, label: "Trips per day by month", xDomain: [1, 31], xValues: d3.range(1, 32), series,
         xTicks: [1, 5, 10, 15, 20, 25, 30].map(x => ({ x, label: x })), yFmt: M.axis,
         tip: xv => {
           const rows = series.map(s => { const p = s.points.find(q => q.x === xv); return p && p.y != null ? [`${s.label} ${xv} (${WD[p.d.wd]})`, M.fmt(p.y), s.color] : null; }).filter(Boolean);
@@ -61,7 +61,7 @@ export const trend = {
     const P = [...pos.values()];
     series.forEach(s => { s.points = P.map(({ x, d }) => ({ x, y: dayOK(d) ? value(agg.get(d.date)?.get(s.key), o.measure) : null, d })); });
     legend(ctx.legend, series, "line");
-    lineChart(body, { width: ctx.width, height: 270, label: "Trips per day", xDomain: [0, Math.max(1, i - 1)], xValues: P.map(p => p.x),
+    lineChart(body, { width: ctx.width, height: ctx.height, label: "Trips per day", xDomain: [0, Math.max(1, i - 1)], xValues: P.map(p => p.x),
       series, xTicks: ticks, shade, yFmt: M.axis,
       tip: xv => {
         const p = P.find(q => q.x === xv); if (!p || !dayOK(p.d)) return null;
@@ -140,5 +140,40 @@ export const monthly = {
     if (!cats.length) return empty(body, "No months selected.");
     timeBars(body, o, ctx, { cats, xOf: r => r.m, catLabel: monthShort, dayC: m => ({ m }),
       tipTitle: m => monthLong(m), label: "Trips by month", group: true, onClick: m => toggleDim("months", m) });
+  },
+};
+
+// ---------------------------------------------------------------- key facts (side panel of the Demand view)
+export const demandfacts = {
+  id: "demandfacts", name: "Key facts", group: "Time",
+  controls: [], defaults: {},
+  title: () => "Key facts",
+  sub: () => "Averages per day under the current filters",
+  source: "hub/trips_cube.csv",
+  render(body) {
+    const F = state.F, perDay = (n, d) => (d ? n / d : 0);
+    const hours = cubeAgg(F, r => r.h, "none"), nAll = countDays(F);
+    const hv = h => perDay(hours.get(h)?.get("all")?.n || 0, nAll);
+    const peak = d3.greatest(d3.range(24), hv);
+    const quiet = d3.least(d3.range(6, 22), hv);   // quietest daytime hour: a window for field work
+    const wd = cubeAgg(F, r => r.wd, "none"), wdv = w => perDay(wd.get(w)?.get("all")?.n || 0, countDays(F, { wd: w }));
+    const dows = d3.range(7).filter(w => countDays(F, { wd: w }));
+    const dt = cubeAgg(F, r => r.dt, "none"), dtv = k => perDay(dt.get(k)?.get("all")?.n || 0, countDays(F, { dt: k }));
+    const days = cubeAgg(F, r => r.date, "none"), dayList = [...days.keys()];
+    const dv = k => days.get(k)?.get("all")?.n || 0, dfmt = k => d3.timeFormat("%a %b %-d")(new Date(k + "T00:00"));
+    const mo = cubeAgg(F, r => r.m, "none"), months = D.months.filter(m => F.months.has(m) && countDays(F, { m }));
+    const mv = m => perDay(mo.get(m)?.get("all")?.n || 0, countDays(F, { m }));
+    if (!dayList.length) return empty(body, "No trips match these filters.");
+    const facts = [
+      ["Trips per day", fmt.dec(perDay(d3.sum(dayList, dv), nAll))],
+      ["Busiest hour", `${hourRange(peak)} · ${fmt.dec(hv(peak))} trips`],
+      ["Quietest daytime hour", `${hourRange(quiet)} · ${fmt.dec(hv(quiet))} trips`],
+      ...(F.day === "all" ? [["Weekday vs weekend", `${fmt.dec(dtv("weekday"))} vs ${fmt.dec(dtv("weekend"))} a day`]] : []),
+      ...(dows.length > 1 ? [["Busiest / quietest weekday", `${WD[d3.greatest(dows, wdv)]} ${fmt.dec(wdv(d3.greatest(dows, wdv)))} · ${WD[d3.least(dows, wdv)]} ${fmt.dec(wdv(d3.least(dows, wdv)))}`]] : []),
+      ["Busiest day", `${dfmt(d3.greatest(dayList, dv))} · ${fmt.int(dv(d3.greatest(dayList, dv)))}`],
+      ["Quietest day", `${dfmt(d3.least(dayList, dv))} · ${fmt.int(dv(d3.least(dayList, dv)))}`],
+      ...(months.length > 1 ? [["Busiest / quietest month", `${monthShort(d3.greatest(months, mv))} ${fmt.dec(mv(d3.greatest(months, mv)))} · ${monthShort(d3.least(months, mv))} ${fmt.dec(mv(d3.least(months, mv)))} a day`]] : []),
+    ];
+    body.innerHTML = `<div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
   },
 };

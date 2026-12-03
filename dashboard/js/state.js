@@ -6,6 +6,8 @@ export const state = {
   F: { months: new Set(), user: "all", bike: "all", day: "all" },
   sel: { route: null, station: null },   // route = "startId>endId"
   topN: 10,
+  tab: null,                              // main-chart tab of the current workspace (index), from the link
+  band: "all",                            // time-of-day band for the rebalancing views (see BANDS in theme.js)
 };
 
 const subs = new Set();
@@ -46,7 +48,9 @@ export function setSel(patch) {
   emit("select");
 }
 export function setTopN(n) { state.topN = n; writeHash(); emit("select"); }
-export function setView(v) { if (state.view !== v) { state.view = v; writeHash(); emit("view"); } }
+export function setTab(i) { state.tab = i; writeHash(); }
+export function setBand(b) { state.band = b; writeHash(); emit("select"); }
+export function setView(v) { if (state.view !== v) { state.view = v; state.tab = null; writeHash(); emit("view"); } }
 
 function writeHash() {
   const F = state.F, p = new URLSearchParams();
@@ -57,13 +61,15 @@ function writeHash() {
   if (state.sel.route) p.set("r", state.sel.route);
   if (state.sel.station) p.set("s", state.sel.station);
   if (state.topN !== 10) p.set("n", state.topN);
+  if (state.band !== "all") p.set("t", state.band);
+  if (state.tab != null) p.set("c", state.tab);
   const qs = p.toString();
   history.replaceState(null, "", "#" + state.view + (qs ? "?" + qs : ""));
 }
 function readHash() {
   const [view, qs] = location.hash.replace(/^#/, "").split("?");
   const p = new URLSearchParams(qs || "");
-  if (view) state.view = view;
+  if (view) state.view = { time: "demand", explore: "overview" }[view] || view;   // old links keep working
   const ms = (p.get("m") || "").split(",").filter(m => allMonths.includes(m));
   state.F.months = new Set(ms.length ? ms : allMonths);
   const pick = (k, ok) => (ok.includes(p.get(k)) ? p.get(k) : "all");
@@ -73,4 +79,6 @@ function readHash() {
   state.sel.route = p.get("r") || null;
   state.sel.station = p.get("s") || null;
   state.topN = [5, 10, 20, 30].includes(+p.get("n")) ? +p.get("n") : 10;
+  state.band = ["am", "mid", "pm", "night"].includes(p.get("t")) ? p.get("t") : "all";
+  state.tab = /^\d+$/.test(p.get("c") || "") ? +p.get("c") : null;
 }

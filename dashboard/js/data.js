@@ -12,6 +12,7 @@ const REQUIRED = {
   "hub/station_activity.csv": ["station_id", "month", "day_type", "member_type", "rideable_type", "departures", "arrivals"],
   "hub/routes.csv": ["start_station_id", "end_station_id", "month", "day_type", "member_type", "rideable_type", "trips", "duration_sum_min"],
   "hub/route_hourly.csv": ["start_station_id", "end_station_id", "month", "day_type", "member_type", "rideable_type", "hour", "trips"],
+  "hub/station_hourly.csv": ["station_id", "month", "day_type", "member_type", "rideable_type", "hour", "departures", "arrivals"],
   "summary/stations.csv": ["station_id", "name", "lat", "lon"],
 };
 const bike = v => (v === "electric_bike" ? "electric" : "classic");
@@ -27,7 +28,7 @@ async function table(path, row) {
 }
 
 export async function load() {
-  const [cube, bins, act, routes, rh, st, meta] = await Promise.all([
+  const [cube, bins, act, routes, rh, sh, st, meta] = await Promise.all([
     table("hub/trips_cube.csv", r => {
       const wd = wdOf(r.date);
       return { date: r.date, m: r.date.slice(0, 7), day: +r.date.slice(8, 10), wd, dt: wd >= 5 ? "weekend" : "weekday",
@@ -37,10 +38,11 @@ export async function load() {
     table("hub/station_activity.csv", r => ({ id: r.station_id, m: r.month, dt: r.day_type, u: r.member_type, b: bike(r.rideable_type), dep: +r.departures, arr: +r.arrivals })),
     table("hub/routes.csv", r => ({ s: r.start_station_id, e: r.end_station_id, m: r.month, dt: r.day_type, u: r.member_type, b: bike(r.rideable_type), n: +r.trips, dur: +r.duration_sum_min })),
     table("hub/route_hourly.csv", r => ({ s: r.start_station_id, e: r.end_station_id, m: r.month, dt: r.day_type, u: r.member_type, b: bike(r.rideable_type), h: +r.hour, n: +r.trips })),
+    table("hub/station_hourly.csv", r => ({ id: r.station_id, m: r.month, dt: r.day_type, u: r.member_type, b: bike(r.rideable_type), h: +r.hour, dep: +r.departures, arr: +r.arrivals })),
     table("summary/stations.csv", r => ({ id: r.station_id, name: r.name, lat: r.lat === "" ? NaN : +r.lat, lon: r.lon === "" ? NaN : +r.lon })),
     d3.json(BASE + "hub/meta.json").catch(() => ({})),
   ]);
-  Object.assign(D, { cube, bins, act, routes, rh, meta });
+  Object.assign(D, { cube, bins, act, routes, rh, sh, meta });
   D.st = new Map(st.map(s => [s.id, s]));
   D.months = [...new Set(cube.map(r => r.m))].sort();
   DIMS.month.values = D.months;
@@ -151,3 +153,23 @@ export function stationTotals(F) {
   return out;
 }
 export const stationName = id => D.st.get(id)?.name ?? id;
+export const isLocal = id => /^(JC|HB)/.test(id);   // Jersey City / Hoboken stations (NYC ones only receive trips)
+
+/**
+ * Bike flow per station, per day, under the filters: departures by start hour and arrivals by end hour.
+ * net > 0: the station loses bikes (more leave than arrive) and may run empty;
+ * net < 0: it gains bikes and may run out of free docks. `hours` limits both to a time-of-day band.
+ * Returns Map id -> { dep, arr, net, byHour: [{dep, arr}] x 24 } in bikes per day.
+ */
+export function stationFlow(F, hours = null) {
+  const days = countDays(F) || 1, inBand = hours ? new Set(hours) : null, out = new Map();
+  for (const r of D.sh) {
+    if (!pass(r, F)) continue;
+    let a = out.get(r.id);
+    if (!a) out.set(r.id, a = { dep: 0, arr: 0, byHour: Array.from({ length: 24 }, () => ({ dep: 0, arr: 0 })) });
+    a.byHour[r.h].dep += r.dep / days; a.byHour[r.h].arr += r.arr / days;
+    if (!inBand || inBand.has(r.h)) { a.dep += r.dep / days; a.arr += r.arr / days; }
+  }
+  for (const a of out.values()) a.net = a.dep - a.arr;
+  return out;
+}

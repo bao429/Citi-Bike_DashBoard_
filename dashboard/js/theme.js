@@ -59,6 +59,16 @@ export const fmt = {
   pct: v => (isFinite(v) ? (100 * v).toFixed(1) + "%" : "–"),
   min: v => (isFinite(v) ? v.toFixed(1) + " min" : "–"),
 };
+// Time-of-day bands used by the rebalancing views (hours the trips start / end in).
+export const BANDS = {
+  all:   { label: "All day",        short: "All day", hours: [...Array(24).keys()] },
+  am:    { label: "Morning peak 6–10 AM", short: "6–10 AM", hours: [6, 7, 8, 9] },
+  mid:   { label: "Midday 10 AM–4 PM",    short: "10 AM–4 PM", hours: [10, 11, 12, 13, 14, 15] },
+  pm:    { label: "Evening peak 4–8 PM",  short: "4–8 PM", hours: [16, 17, 18, 19] },
+  night: { label: "Night 8 PM–6 AM",      short: "8 PM–6 AM", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5] },
+};
+export const BAND_OPTIONS = Object.entries(BANDS).map(([k, b]) => [k, b.label]);
+
 export const hourLabel = h => (h === 0 ? "12 AM" : h < 12 ? `${h} AM` : h === 12 ? "Noon" : `${h - 12} PM`);
 export const hourRange = h => `${hourLabel(h)}–${hourLabel((h + 1) % 24)}`;
 

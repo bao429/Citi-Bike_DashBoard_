@@ -1,71 +1,84 @@
-// View layouts. Each card: { chart, span (of 12), opts }. Opts here are the starting values;
-// whatever a viewer changes on a card is remembered in their browser.
+// Workspaces. Each tab fills one screen: a KPI strip, a large stage and a side panel, so nothing needs page scrolling.
+//   kpis   KPI tile ids (js/charts/kpis.js)
+//   stage  the big area: a list of { tab, chart, opts }; more than one entry shows small tabs to switch between them
+//   side   slots stacked on the right, each { grow, tabs: [{ tab, chart, opts }] } (grow = share of the height)
+// What a viewer picks (sub-tab, Show / Split by...) is remembered in their browser.
+//
+// The course questions map to the tabs as follows (shown in "About this data"):
+//   Q1 user types -> Riders · Q2 usage over time -> Demand · Q3 routes between stations -> Routes (and Rebalancing)
 
 export const VIEWS = [
   {
-    id: "overview", tab: "Overview", tabSub: "All three questions",
-    title: "Overview",
-    intro: "Usage, riders and routes at a glance. Every filter above applies to every chart; click a bar to filter by it.",
-    cards: [
-      { chart: "kpis", span: 12, opts: { items: ["total", "avgdur", "member", "median", "ebike", "peak"] } },
-      { chart: "trend", span: 12, opts: { view: "timeline", measure: "trips", split: "user" } },
-      { chart: "hourly", span: 7, opts: { measure: "perday", split: "user" } },
-      { span: 5, stack: [{ chart: "share", opts: { dim: "user", measure: "trips" } }, { chart: "share", opts: { dim: "bike", measure: "trips" } }] },
-      { chart: "map", span: 7, opts: { size: "dep" } },
-      { chart: "toproutes", span: 5 },
+    id: "overview", tab: "Overview",
+    kpis: ["total", "perday", "avgdur", "member", "ebike", "peak"],
+    stage: [
+      { tab: "Net flow map", chart: "netmap", opts: { fixedBand: "all" } },
+      { tab: "Daily trips", chart: "trend", opts: { view: "timeline", measure: "trips", split: "user" } },
+      { tab: "Hour of day", chart: "hourly", opts: { measure: "perday", split: "user" } },
+    ],
+    side: [
+      { grow: 1, tabs: [{ tab: "Losing bikes", chart: "netlist", opts: { dir: "losing", n: "10", fixedBand: "all" } },
+                        { tab: "Gaining bikes", chart: "netlist", opts: { dir: "gaining", n: "10", fixedBand: "all" } },
+                        { tab: "Top routes", chart: "toproutes" }] },
     ],
   },
   {
-    id: "riders", tab: "Riders", tabSub: "Q1 · user types",
-    title: "How do travel patterns differ between user types?",
-    intro: "Members and casual riders side by side. These charts compare groups, so the User filter fades a group instead of hiding it.",
-    cards: [
-      { span: 5, stack: [{ chart: "share", opts: { dim: "user", measure: "trips" } }, { chart: "summary", opts: { dim: "user" } }] },
-      { chart: "durdist", span: 7, opts: { split: "user", view: "hist", range: "30" } },
-      { chart: "heatmap", span: 12, opts: { facet: "user", metric: "share" } },
-      { chart: "hourshare", span: 7, opts: { dim: "user" } },
-      { chart: "monthmix", span: 5, opts: { dim: "user" } },
+    id: "rebalancing", tab: "Rebalancing",
+    kpis: ["drain", "losing", "worst", "worstgain"],
+    stage: [
+      { tab: "Map", chart: "netmap" },
+      { tab: "Station through the day", chart: "stationprofile" },
+      { tab: "Stations × hour", chart: "netheat", opts: { n: "25" } },
+    ],
+    side: [
+      { grow: 3, tabs: [{ tab: "Losing bikes", chart: "netlist", opts: { dir: "losing", n: "20" } },
+                        { tab: "Gaining bikes", chart: "netlist", opts: { dir: "gaining", n: "20" } }] },
+      { grow: 2, tabs: [{ tab: "Station detail", chart: "stationfacts" }] },
     ],
   },
   {
-    id: "time", tab: "Time", tabSub: "Q2 · usage over time",
-    title: "How does Citi Bike usage vary over time?",
-    intro: "Daily, hourly, weekly and monthly patterns. Per-day averages divide by the number of matching days, so months of different length compare fairly.",
-    cards: [
-      { chart: "kpis", span: 12, opts: { items: ["total", "avgdur", "peak", "busiest"] } },
-      { chart: "trend", span: 12, opts: { view: "compare", measure: "trips", split: "user" } },
-      { chart: "hourly", span: 8, opts: { measure: "trips", split: "user" } },
-      { chart: "monthly", span: 4, opts: { measure: "trips", split: "user" } },
-      { chart: "weekday", span: 6, opts: { measure: "perday", split: "user" } },
-      { chart: "monthly", span: 6, opts: { measure: "avgdur", split: "user" } },
+    id: "demand", tab: "Demand",
+    kpis: ["total", "perday", "peak", "busiest", "avgdur"],
+    stage: [
+      { tab: "Daily trips", chart: "trend", opts: { view: "timeline", measure: "trips", split: "user" } },
+      { tab: "Compare months", chart: "trend", opts: { view: "compare", measure: "trips" } },
+      { tab: "Hour of day", chart: "hourly", opts: { measure: "perday", split: "user" } },
+      { tab: "Day × hour", chart: "heatmap", opts: { facet: "none", metric: "perday" } },
+      { tab: "Day of week", chart: "weekday", opts: { measure: "perday", split: "user" } },
+      { tab: "By month", chart: "monthly", opts: { measure: "perday", split: "user" } },
+    ],
+    side: [
+      { grow: 1, tabs: [{ tab: "Key facts", chart: "demandfacts" }] },
+      { grow: 1, tabs: [{ tab: "By month", chart: "monthly", opts: { measure: "trips", split: "user" } }] },
     ],
   },
   {
-    id: "routes", tab: "Routes", tabSub: "Q3 · stations & routes",
-    title: "What are the most common travel routes between stations?",
-    intro: "Routes keep their direction: A→B and B→A are counted separately. Round trips that end where they started are left out of the ranking.",
-    cards: [
-      { chart: "kpis", span: 12, opts: { items: ["routetrips", "pairs", "topshare", "toproute"] } },
-      { chart: "map", span: 8, opts: { size: "dep", stations: "all" } },
-      { chart: "toproutes", span: 4 },
-      { chart: "routehour", span: 6, opts: { split: "user" } },
-      { chart: "routegroup", span: 3, opts: { dim: "user" } },
-      { chart: "routesummary", span: 3 },
-      { chart: "topstations", span: 6, opts: { measure: "dep", n: "10" } },
-      { chart: "topstations", span: 6, opts: { measure: "net", n: "10" } },
+    id: "riders", tab: "Riders",
+    kpis: ["member", "ebike", "median", "avgdur"],
+    stage: [
+      { tab: "Trip length", chart: "durdist", opts: { split: "user", view: "hist", range: "30" } },
+      { tab: "Daily rhythm", chart: "hourshare", opts: { dim: "user" } },
+      { tab: "Day × hour", chart: "heatmap", opts: { facet: "user", metric: "share" } },
+      { tab: "Mix by month", chart: "monthmix", opts: { dim: "user" } },
+      { tab: "Box plot", chart: "box", opts: { dim: "user", range: "30" } },
+    ],
+    side: [
+      { grow: 2, tabs: [{ tab: "Summary", chart: "summary", opts: { dim: "user" } }] },
+      { grow: 1, tabs: [{ tab: "Compare", chart: "share", opts: { dim: "user", measure: "trips" } }] },
     ],
   },
   {
-    id: "explore", tab: "Explore", tabSub: "Build your own",
-    title: "Explore",
-    intro: "Pick a chart for each slot, change what it shows and how it is split, add or remove slots. Your layout is saved in this browser.",
-    explore: true,
-    cards: [
-      { chart: "monthly", span: 6, opts: { measure: "perday", split: "bike" } },
-      { chart: "share", span: 6, opts: { dim: "bike", measure: "median" } },
-      { chart: "heatmap", span: 12, opts: { facet: "bike", metric: "share" } },
-      { chart: "box", span: 6, opts: { dim: "bike", range: "30" } },
-      { chart: "weekday", span: 6, opts: { measure: "perday", split: "month" } },
+    id: "routes", tab: "Routes",
+    kpis: ["routetrips", "pairs", "topshare", "toproute"],
+    stage: [
+      { tab: "Route map", chart: "map", opts: { size: "dep", stations: "all" } },
+      { tab: "Busiest stations", chart: "topstations", opts: { measure: "dep", n: "20" } },
+    ],
+    side: [
+      { grow: 3, tabs: [{ tab: "Top routes", chart: "toproutes" }] },
+      { grow: 2, tabs: [{ tab: "By hour", chart: "routehour", opts: { split: "user" } },
+                        { tab: "Summary", chart: "routesummary" },
+                        { tab: "Who rides it", chart: "routegroup", opts: { dim: "user" } }] },
     ],
   },
 ];

@@ -10,6 +10,8 @@ small tables into data/processed/hub/. Every chart in the hub is computed in the
                         (1-minute bins, minute = floor(duration); for medians and box plots)
   station_activity.csv  station_id, month, day_type, member_type, rideable_type, departures, arrivals
                         (both counted by the trip's START time, so they follow the same filters)
+  station_hourly.csv    station_id, month, day_type, member_type, rideable_type, hour, departures, arrivals
+                        (departures by start hour, arrivals by end hour: when docks empty and fill; for rebalancing)
   routes.csv            start_station_id, end_station_id, month, day_type, member_type, rideable_type, trips,
                         duration_sum_min
                         (every directed station pair, round trips included; the hub leaves them out of rankings)
@@ -39,7 +41,7 @@ import duckdb
 
 # same service-area box as citibike_prep.py
 BBOX = dict(lat_min=40.55, lat_max=40.95, lng_min=-74.20, lng_max=-73.70)
-REQUIRED = {"member_type", "rideable_type", "duration_min", "date", "month", "hour", "is_weekend", "start_id", "end_id"}
+REQUIRED = {"member_type", "rideable_type", "duration_min", "date", "month", "hour", "is_weekend", "start_id", "end_id", "ended_at"}
 
 
 def q(path):
@@ -71,7 +73,7 @@ def main():
         sys.exit(f"{args.trips} is missing columns: {sorted(missing)}. Re-run citibike_prep.py.")
     con.execute(f"""
         CREATE TABLE t AS
-        SELECT member_type, rideable_type, duration_min, date, month, hour, start_id, end_id,
+        SELECT member_type, rideable_type, duration_min, date, month, hour, hour(ended_at) AS end_hour, start_id, end_id,
                CASE WHEN is_weekend THEN 'weekend' ELSE 'weekday' END AS day_type
         FROM {src}
     """)
@@ -108,6 +110,18 @@ def main():
         FROM dep FULL OUTER JOIN arr USING (station_id, month, day_type, member_type, rideable_type)
         ORDER BY ALL;
 
+        -- departures by the hour the trip started, arrivals by the hour it ended (when the dock fills);
+        -- month and day type come from the start, like every other table, so all filters line up
+        CREATE TABLE station_hourly AS
+        WITH dep AS (SELECT start_id AS station_id, month, day_type, member_type, rideable_type, hour, count(*) AS departures
+                     FROM t GROUP BY ALL),
+             arr AS (SELECT end_id AS station_id, month, day_type, member_type, rideable_type, end_hour AS hour, count(*) AS arrivals
+                     FROM t WHERE end_id IS NOT NULL GROUP BY ALL)
+        SELECT station_id, month, day_type, member_type, rideable_type, hour,
+               coalesce(departures, 0) AS departures, coalesce(arrivals, 0) AS arrivals
+        FROM dep FULL OUTER JOIN arr USING (station_id, month, day_type, member_type, rideable_type, hour)
+        ORDER BY ALL;
+
         CREATE TABLE routes AS
         SELECT start_id AS start_station_id, end_id AS end_station_id, month, day_type, member_type, rideable_type,
                count(*) AS trips, round(sum(duration_min), 2) AS duration_sum_min
@@ -138,13 +152,16 @@ def main():
     # ---- 3. checks ----------------------------------------------------------------------
     sums = {name: con.execute(f"SELECT sum({col}) FROM {name}").fetchall()[0][0] for name, col in [
         ("trips_cube", "trips"), ("duration_bins", "trips"), ("station_activity", "departures"),
-        ("routes", "trips")]}
+        ("routes", "trips"), ("station_hourly", "departures")]}
     arr = con.execute("SELECT sum(arrivals) FROM station_activity").fetchall()[0][0]
     assert sums["trips_cube"] == n, ("trips_cube", sums["trips_cube"], n)
     assert sums["duration_bins"] == n, ("duration_bins", sums["duration_bins"], n)
     assert sums["station_activity"] == n, ("departures", sums["station_activity"], n)
     assert arr == n_od, ("arrivals", arr, n_od)
     assert sums["routes"] == n_od, ("routes", sums["routes"], n_od)
+    assert sums["station_hourly"] == n, ("station_hourly departures", sums["station_hourly"], n)
+    sh_arr = con.execute("SELECT sum(arrivals) FROM station_hourly").fetchall()[0][0]
+    assert sh_arr == n_od, ("station_hourly arrivals", sh_arr, n_od)
     rh = con.execute("""SELECT count(*) FROM (SELECT start_station_id, end_station_id, sum(trips) s FROM route_hourly GROUP BY 1, 2) h
                         JOIN (SELECT start_station_id, end_station_id, sum(trips) s FROM routes GROUP BY 1, 2) r
                         USING (start_station_id, end_station_id) WHERE h.s <> r.s""").fetchall()[0][0]
@@ -185,7 +202,7 @@ def main():
                 directed_pairs=n_pairs, stations=con.execute("SELECT count(*) FROM st").fetchall()[0][0],
                 stations_without_valid_coords=no_coord, route_trips_not_drawable=int(undrawable),
                 route_hourly_top_n=args.top_n, tables={})
-    for name in ("trips_cube", "duration_bins", "station_activity", "routes", "route_hourly"):
+    for name in ("trips_cube", "duration_bins", "station_activity", "station_hourly", "routes", "route_hourly"):
         path = os.path.join(args.out, f"{name}.csv")
         con.execute(f"COPY {name} TO '{q(path)}' (HEADER, DELIMITER ',')")
         rows = con.execute(f"SELECT count(*) FROM {name}").fetchall()[0][0]

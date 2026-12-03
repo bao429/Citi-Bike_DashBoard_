@@ -1,7 +1,7 @@
 // KPI tiles. Every number is computed from the hub tables under the current filters; nothing is typed in.
 
-import { D, pass, cubeAgg, countDays, histograms, quantile, topRoutes, stationName } from "../data.js";
-import { fmt, hourLabel } from "../theme.js";
+import { D, pass, cubeAgg, countDays, histograms, quantile, topRoutes, stationName, stationFlow, isLocal } from "../data.js";
+import { fmt, hourLabel, BANDS } from "../theme.js";
 import { state } from "../state.js";
 import { esc } from "../ui.js";
 
@@ -58,6 +58,23 @@ const ITEMS = {
     const short = id => stationName(id).replace(/ - .*$/, "");
     return t ? { l: "Most common route", v: `${short(t.s)} → ${short(t.e)}`, s: `${fmt.int(t.n)} trips`, small: true } : { l: "Most common route", v: "–", s: "" };
   },
+  // ---- rebalancing (time-of-day band from state.band)
+  drain(F) {
+    const f = flowRows(F), n = d3.sum(f, ([, a]) => Math.max(0, a.net));
+    return { l: `Bikes drained per day · ${BANDS[state.band].short}`, v: fmt.dec(n), s: "Sum over stations that lose bikes: roughly the restocking needed to keep up" };
+  },
+  losing(F) {
+    const f = flowRows(F), n = f.filter(([, a]) => a.net >= 1).length, g = f.filter(([, a]) => a.net <= -1).length;
+    return { l: "Stations out of balance", v: `${n} losing · ${g} gaining`, s: "By at least 1 bike per day in the chosen hours", small: true };
+  },
+  worst(F) {
+    const t = d3.greatest(flowRows(F), ([, a]) => a.net);
+    return t && t[1].net > 0 ? { l: "Loses most bikes", v: stationName(t[0]).replace(/ - .*$/, ""), s: `−${fmt.dec(t[1].net)} bikes per day`, small: true } : { l: "Loses most bikes", v: "–", s: "" };
+  },
+  worstgain(F) {
+    const t = d3.least(flowRows(F), ([, a]) => a.net);
+    return t && t[1].net < 0 ? { l: "Gains most bikes", v: stationName(t[0]).replace(/ - .*$/, ""), s: `+${fmt.dec(-t[1].net)} bikes per day`, small: true } : { l: "Gains most bikes", v: "–", s: "" };
+  },
   busiest(F) {
     const a = cubeAgg(F, r => r.date, "none");
     const d = d3.greatest([...a.keys()], k => a.get(k).get("all").n);
@@ -65,6 +82,7 @@ const ITEMS = {
       : { l: "Busiest day", v: "–", s: "" };
   },
 };
+const flowRows = F => [...stationFlow(F, BANDS[state.band].hours).entries()].filter(([id]) => isLocal(id));
 function routeStats(F) {
   let n = 0, round = 0; const pairs = new Set();
   for (const r of D.routes) {

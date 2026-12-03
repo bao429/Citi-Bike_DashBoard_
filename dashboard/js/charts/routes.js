@@ -6,6 +6,7 @@ import { D, topRoutes, routeTotals, routeHourly, stationTotals, stationName, cub
 import { DIMS, DIM_OPTIONS, SPLITS, seriesFor, colorOf, nameOf, fmt, hourLabel, hourRange } from "../theme.js";
 import { state, setSel, setTopN } from "../state.js";
 import { barList, barChart, legend, empty, showTip, hideTip, tipHTML, esc } from "../ui.js";
+import { ensureMap, SOURCE_NOTE } from "../basemap.js";
 
 const routeKey = r => r.s + ">" + r.e;
 const parse = k => { const [s, e] = k.split(">"); return { s, e }; };
@@ -21,25 +22,6 @@ const routeTitle = r => `${shortName(r.s)} → ${shortName(r.e)}`;
 const hoverRoute = key => dispatchEvent(new CustomEvent("cb:hover-route", { detail: key }));
 
 // ---------------------------------------------------------------- map
-// Basemap: Esri's light / dark grey canvas (no key needed, a real dark style instead of inverted light tiles) with
-// its label layer on top. The grey base keeps the coloured stations and routes in front. Some networks can't reach
-// one tile server (tile.openstreetmap.org doesn't resolve on some), so if Esri tiles fail we switch to OSM once.
-const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
-const TILES = {
-  esri: dark => [`${ESRI}World_${dark ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
-                 `${ESRI}World_${dark ? "Dark" : "Light"}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`],
-  osm: () => ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-};
-const ATTR = {
-  esri: 'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  osm: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-};
-let tileSource = "esri";
-const isDark = () => {
-  const t = document.documentElement.dataset.theme;
-  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-};
-
 export const map = {
   id: "map", name: "Station & route map", group: "Routes", keep: true,
   controls: [
@@ -49,39 +31,18 @@ export const map = {
   defaults: { size: "dep", stations: "all" },
   title: () => "Route map",
   sub: () => "Click a station to show only its routes. Click a line or a ranked route to select it.",
-  source: "hub/station_activity.csv, hub/routes.csv, summary/stations.csv · basemap © Esri, © OpenStreetMap contributors",
+  source: `hub/station_activity.csv, hub/routes.csv, summary/stations.csv · ${SOURCE_NOTE}`,
   render(body, o) {
-    let m = body._m;
-    if (!m) {
-      body.innerHTML = `<div class="map" role="application" aria-label="Map of stations and top routes"></div>
-        <div class="map-legend"><span><svg width="26" height="14"><circle cx="5" cy="7" r="3" class="st-dot"/><circle cx="17" cy="7" r="6" class="st-dot"/></svg>Circle size = trips at the station</span>
+    const m = ensureMap(body, { label: "Map of stations and top routes", redraw: () => map.render(body, o), legendHTML: `
+        <span><svg width="26" height="14"><circle cx="5" cy="7" r="3" class="st-dot"/><circle cx="17" cy="7" r="6" class="st-dot"/></svg>Circle size = trips at the station</span>
         <span><svg width="34" height="10"><path d="M2 5H14" class="rt-line" stroke-width="1.5"/><path d="M18 5H32" class="rt-line" stroke-width="5"/></svg>Line width = trips on the route</span>
-        <span><svg width="20" height="10"><path d="M2 5H12" class="rt-line" stroke-width="2"/><path d="M12 1L19 5L12 9Z" class="rt-arrow"/></svg>Arrow = direction</span></div>`;
-      const el = body.querySelector(".map");
-      const lmap = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
-      const nj = [...D.st.values()].filter(s => /^(JC|HB)/.test(s.id) && isFinite(s.lat));
-      lmap.fitBounds(L.latLngBounds(nj.map(s => [s.lat, s.lon])), { padding: [18, 18] });
-      const lp = lmap.createPane("labels");   // street names above the basemap but below stations and routes
-      lp.style.zIndex = 350; lp.style.pointerEvents = "none";
-      m = body._m = { map: lmap, tiles: null, dark: null, st: L.layerGroup().addTo(lmap), rt: L.layerGroup().addTo(lmap), routes: [] };
-      lmap.on("zoomend", () => drawRoutes(m));
-      const onHover = e => { if (!el.isConnected) return removeEventListener("cb:hover-route", onHover); drawRoutes(m, e.detail); };
-      addEventListener("cb:hover-route", onHover);
-      lmap.getContainer().addEventListener("pointerleave", hideTip);
-    }
-    const dark = isDark();
-    if (!m.tiles || m.dark !== dark || m.source !== tileSource) {   // (re)load the basemap when the theme or source changes
-      if (m.tiles) m.map.removeLayer(m.tiles);
-      let failed = 0;
-      const [base, labels] = TILES[tileSource](dark);
-      const layers = [L.tileLayer(base, { maxZoom: 19, maxNativeZoom: 16, attribution: ATTR[tileSource] })
-        .on("tileerror", () => { if (++failed === 4 && tileSource === "esri") { tileSource = "osm"; map.render(body, o); } })];
-      if (labels) layers.push(L.tileLayer(labels, { maxZoom: 19, maxNativeZoom: 16, pane: "labels", opacity: .8 }));
-      m.tiles = L.layerGroup(layers).addTo(m.map);
-      m.dark = dark; m.source = tileSource;
-    }
-    m.map.getContainer().classList.toggle("dark", dark && tileSource === "osm");
-    m.map.invalidateSize();
+        <span><svg width="20" height="10"><path d="M2 5H12" class="rt-line" stroke-width="2"/><path d="M12 1L19 5L12 9Z" class="rt-arrow"/></svg>Arrow = direction</span>`,
+      onCreate: m => {
+        m.st = L.layerGroup().addTo(m.map); m.rt = L.layerGroup().addTo(m.map); m.routes = [];
+        m.map.on("zoomend", () => drawRoutes(m));
+        const onHover = e => { if (!m.el.isConnected) return removeEventListener("cb:hover-route", onHover); drawRoutes(m, e.detail); };
+        addEventListener("cb:hover-route", onHover);
+      } });
 
     // routes first, so the station layer can be limited to the stations they touch
     const tot = stationTotals(state.F), focus = state.sel.station;
@@ -185,7 +146,7 @@ export const routehour = {
     if (!D.routeHourlyPairs.has(r.s + ">" + r.e)) return empty(body, "Hourly detail is only stored for routes that reach the top 30 under some filter.");
     const hrs = routeHourly(state.F, r.s, r.e, o.split), series = seriesFor(o.split, state.F);
     legend(ctx.legend, series);
-    barChart(body, { width: ctx.width, height: 230, label: "Selected route trips by hour", cats: d3.range(24), catLabel: hourLabel, tickEvery: ctx.width < 520 ? 6 : 3,
+    barChart(body, { width: ctx.width, height: ctx.height, label: "Selected route trips by hour", cats: d3.range(24), catLabel: hourLabel, tickEvery: ctx.width < 520 ? 6 : 3,
       series, value: (h, k) => hrs[h].get(k) || 0, mode: "stack", yFmt: fmt.si, valueFmt: fmt.int, tipTitle: hourRange, annotate: h => `Peak ${hourLabel(h)}` });
   },
 };
