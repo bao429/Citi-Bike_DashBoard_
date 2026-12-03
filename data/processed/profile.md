@@ -1,7 +1,7 @@
 # Citi Bike preprocessing profile
 
 Inputs: JC-202501-citibike-tripdata.csv.zip, JC-202504-citibike-tripdata.csv.zip, JC-202507-citibike-tripdata.csv.zip, JC-202510-citibike-tripdata.zip  
-DuckDB 1.5.6, memory_limit=2GB
+DuckDB 2.0.1, memory_limit=2GB
 
 ## 1. Files
 
@@ -65,7 +65,7 @@ Raw text of `started_at` / `ended_at` checked against `YYYY-MM-DD HH:MM:SS(.fff)
 
 | n | started_iso | ended_iso | am_pm_or_offset | example |
 |---|---|---|---|---|
-| 344095 | 344095 | 344095 | 0 | 2025-07-20 20:19:46.230 |
+| 344095 | 344095 | 344095 | 0 | 2025-04-17 13:19:09.286 |
 
 Range of parsed timestamps:
 
@@ -246,20 +246,23 @@ Observed coordinate range of start points (helps tell which area a file covers):
 
 `kept_trips` feed departures and daily counts; `kept_with_both_stations` feed arrivals and routes.
 
-## 10. Summary tables for the browser
+## 10. Route reconciliation
 
-Routes exclude round trips (start = end) and keep the top 100 per member_type x day_type.
+Kept trips = trips between two different stations + round trips + trips without an end station:
 
-| file | rows | CSV size | gzip size |
+| kept_trips | route_trips | round_trips | no_end_station |
 |---|---|---|---|
-| summary/stations.csv | 337 | 15.3 KB | 5.8 KB |
-| summary/station_hourly.csv | 83,404 | 2.4 MB | 321.2 KB |
-| summary/daily.csv | 246 | 7.9 KB | 2.4 KB |
-| summary/routes.csv | 400 | 13.9 KB | 3.0 KB |
+| 342,730 | 330,333 | 11,244 | 1,153 |
 
-Raw CSV input: 71.4 MB. Summary total: 2.4 MB.
 
-Preview, top 5 routes per group:
+## 11. Output
+
+- `trips_clean.parquet`: 342,730 kept trips (input for `user_type_prep.py` and `hub_tables.py`)
+- `summary/stations.csv`: 337 stations (15.3 KB)
+
+Raw CSV input: 71.4 MB. The dashboard tables are written by `hub_tables.py` (see `hub/meta.json`).
+
+Preview, top 5 routes per group (round trips left out):
 
 
 | member_type | day_type | start_name | end_name | trips |
@@ -272,8 +275,8 @@ Preview, top 5 routes per group:
 | casual | weekend | Hoboken Terminal - Hudson St & Hudson Pl | Hoboken Ave at Monmouth St | 190 |
 | casual | weekend | Hoboken Ave at Monmouth St | Hoboken Terminal - Hudson St & Hudson Pl | 96 |
 | casual | weekend | South Waterfront Walkway - Sinatra Dr & 1 St | 12 St & Sinatra Dr N | 71 |
-| casual | weekend | Grove St PATH | Liberty Light Rail | 71 |
 | casual | weekend | McGinley Square | Bergen Ave & Sip Ave | 71 |
+| casual | weekend | Grove St PATH | Liberty Light Rail | 71 |
 | member | weekday | Grove St PATH | Marin Light Rail | 1,078 |
 | member | weekday | McGinley Square | Bergen Ave & Sip Ave | 963 |
 | member | weekday | Marin Light Rail | Grove St PATH | 931 |
@@ -316,4 +319,4 @@ Preview, member vs casual:
 | member | 267,597 | 78.1 | 5.52 | 20.7 |
 
 
-_Run time: 14.4 s._
+_Run time: 1.0 s._

@@ -78,13 +78,13 @@ station_id,name,lat,lon
 5450.04,N 12 St & Bedford Ave,40.7208,-73.95485
 5453.01,Rivington St & Chrystie St,40.7211,-73.99193
 5453.06,Kenmare St & Elizabeth St,40.72054,-73.9949
-5470.10,Greenwich St & Hubert St,40.72132,-74.01007
+5470.10,Greenwich St & Hubert St,40.72132,-74.01006
 5470.12,North Moore St & Greenwich St,40.7202,-74.0103
 5484.09,Allen St & Stanton St,40.72205,-73.98911
 5492.05,Cleveland Pl & Spring St,40.7221,-73.99725
 5500.02,Grand St & Greene St,40.7217,-74.00238
 5509.02,Washington St & Laight St,40.72231,-74.0106
-5520.09,N 15 St & Wythe Ave,40.72406,-73.95574
+5520.09,N 15 St & Wythe Ave,40.72405,-73.95574
 5532.01,Mercer St & Spring St,40.72363,-73.9995
 5550.05,Bedford Ave & Nassau Ave,40.72312,-73.95212
 5558.04,Wythe Ave & N 13 St,40.72277,-73.95702
@@ -173,7 +173,7 @@ station_id,name,lat,lon
 6459.07,W 30 St & 10 Ave,40.75269,-74.00235
 6474.11,E 40 St & 5 Ave,40.75206,-73.98163
 6492.04,W 33 St & 10 Ave,40.75377,-73.99938
-6492.08,9 Ave & W 33 St,40.75257,-73.99677
+6492.08,9 Ave & W 33 St,40.75257,-73.99676
 6517.08,W 42 St & 6 Ave,40.75492,-73.98455
 6526.05,8 Ave & W 38 St,40.75461,-73.99177
 6535.04,W 34 St & Hudson Blvd E,40.75517,-74.0006
@@ -328,7 +328,7 @@ JC116,Exchange Pl,40.71637,-74.03434
 JC117,Dr. Lena Edwards Park,40.7132,-74.05826
 JC118,Communipaw Ave & Pacific Ave,40.71135,-74.06245
 JC119,Garfield Light Rail,40.71053,-74.07011
-JC120,Arlington Ave & Bramhall Ave,40.71323,-74.07065
+JC120,Arlington Ave & Bramhall Ave,40.71323,-74.07064
 JC121,MLK Dr & Bramhall Ave,40.71647,-74.07413
 JC122,Union St & Bergen Ave,40.71575,-74.07887
 JC123,Carteret Ave & Arlington Ave,40.70914,-74.07455

@@ -995,7 +995,7 @@ date,hour,member_type,rideable_type,trips,duration_sum_min
 2025-01-12,22,member,electric_bike,12,77.19
 2025-01-12,23,casual,electric_bike,2,13.31
 2025-01-12,23,member,classic_bike,5,40.61
-2025-01-12,23,member,electric_bike,15,94.46
+2025-01-12,23,member,electric_bike,15,94.45
 2025-01-13,0,casual,classic_bike,1,29.92
 2025-01-13,0,casual,electric_bike,1,8.69
 2025-01-13,0,member,classic_bike,5,21.21
@@ -8578,7 +8578,7 @@ date,hour,member_type,rideable_type,trips,duration_sum_min
 2025-10-06,5,casual,classic_bike,1,5.68
 2025-10-06,5,casual,electric_bike,9,43.62
 2025-10-06,5,member,classic_bike,15,81.79
-2025-10-06,5,member,electric_bike,25,157.01
+2025-10-06,5,member,electric_bike,25,157.0
 2025-10-06,6,casual,classic_bike,2,33.34
 2025-10-06,6,casual,electric_bike,14,93.03
 2025-10-06,6,member,classic_bike,30,221.88

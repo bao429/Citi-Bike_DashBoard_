@@ -15,30 +15,18 @@
     "member_casual"
   ],
   "rows_raw": 344095,
+  "file_months": [
+    "202501",
+    "202504",
+    "202507",
+    "202510"
+  ],
   "kept_trips": 342730,
   "kept_od": 341577,
-  "summary": {
-    "stations": {
-      "rows": 337,
-      "bytes": 15679,
-      "gzip_bytes": 5897
-    },
-    "station_hourly": {
-      "rows": 83404,
-      "bytes": 2496306,
-      "gzip_bytes": 328930
-    },
-    "daily": {
-      "rows": 246,
-      "bytes": 8103,
-      "gzip_bytes": 2414
-    },
-    "routes": {
-      "rows": 400,
-      "bytes": 14198,
-      "gzip_bytes": 3111
-    }
-  },
+  "route_trips": 330333,
+  "round_trips": 11244,
+  "kept_no_end_station": 1153,
+  "stations": 337,
   "raw_csv_bytes": 74824266,
-  "runtime_s": 14.4
+  "runtime_s": 1.0
 }

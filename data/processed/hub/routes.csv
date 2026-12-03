@@ -1336,7 +1336,7 @@ HB102,HB202,2025-01,weekend,casual,classic_bike,2,17.77
 HB102,HB202,2025-01,weekend,casual,electric_bike,2,16.86
 HB102,HB202,2025-01,weekend,member,classic_bike,2,19.85
 HB102,HB202,2025-01,weekend,member,electric_bike,17,111.56
-HB102,HB202,2025-04,weekday,casual,classic_bike,8,89.04
+HB102,HB202,2025-04,weekday,casual,classic_bike,8,89.03
 HB102,HB202,2025-04,weekday,casual,electric_bike,28,197.12
 HB102,HB202,2025-04,weekday,member,classic_bike,13,114.59
 HB102,HB202,2025-04,weekday,member,electric_bike,46,304.25
@@ -3256,7 +3256,7 @@ HB105,HB305,2025-04,weekday,casual,classic_bike,3,32.6
 HB105,HB305,2025-04,weekday,casual,electric_bike,3,23.05
 HB105,HB305,2025-04,weekday,member,classic_bike,8,76.4
 HB105,HB305,2025-04,weekday,member,electric_bike,31,201.84
-HB105,HB305,2025-04,weekend,casual,classic_bike,2,16.72
+HB105,HB305,2025-04,weekend,casual,classic_bike,2,16.71
 HB105,HB305,2025-04,weekend,casual,electric_bike,2,12.02
 HB105,HB305,2025-04,weekend,member,classic_bike,3,42.35
 HB105,HB305,2025-04,weekend,member,electric_bike,9,61.71
@@ -3533,7 +3533,7 @@ HB105,HB506,2025-04,weekend,casual,electric_bike,5,51.21
 HB105,HB506,2025-04,weekend,member,classic_bike,2,17.95
 HB105,HB506,2025-04,weekend,member,electric_bike,3,31.5
 HB105,HB506,2025-07,weekday,casual,classic_bike,1,7.87
-HB105,HB506,2025-07,weekday,casual,electric_bike,4,34.78
+HB105,HB506,2025-07,weekday,casual,electric_bike,4,34.77
 HB105,HB506,2025-07,weekday,member,classic_bike,5,57.11
 HB105,HB506,2025-07,weekday,member,electric_bike,3,24.32
 HB105,HB506,2025-07,weekend,casual,classic_bike,2,24.85
@@ -4849,7 +4849,7 @@ HB106,JC077,2025-07,weekday,casual,classic_bike,1,37.08
 HB106,JC077,2025-07,weekday,casual,electric_bike,1,25.79
 HB106,JC077,2025-07,weekday,member,electric_bike,2,36.18
 HB106,JC078,2025-07,weekend,member,electric_bike,1,16.83
-HB106,JC080,2025-07,weekday,member,electric_bike,1,8.57
+HB106,JC080,2025-07,weekday,member,electric_bike,1,8.56
 HB106,JC080,2025-07,weekend,member,electric_bike,2,51.24
 HB106,JC080,2025-10,weekend,member,electric_bike,1,18.07
 HB106,JC081,2025-07,weekday,casual,electric_bike,1,17.99
@@ -5785,7 +5785,7 @@ HB201,JC066,2025-07,weekday,member,electric_bike,5,55.08
 HB201,JC066,2025-07,weekend,casual,classic_bike,1,33.88
 HB201,JC066,2025-07,weekend,casual,electric_bike,1,20.62
 HB201,JC066,2025-07,weekend,member,classic_bike,2,51.54
-HB201,JC066,2025-10,weekday,member,electric_bike,5,52.78
+HB201,JC066,2025-10,weekday,member,electric_bike,5,52.77
 HB201,JC072,2025-01,weekday,member,electric_bike,1,14.98
 HB201,JC072,2025-07,weekend,casual,electric_bike,1,15.46
 HB201,JC072,2025-10,weekday,casual,classic_bike,1,55.67
@@ -6508,7 +6508,7 @@ HB202,HB601,2025-10,weekend,member,electric_bike,8,63.44
 HB202,HB602,2025-01,weekday,casual,electric_bike,3,26.21
 HB202,HB602,2025-01,weekday,member,classic_bike,2,13.35
 HB202,HB602,2025-01,weekday,member,electric_bike,23,114.8
-HB202,HB602,2025-01,weekend,member,classic_bike,1,16.24
+HB202,HB602,2025-01,weekend,member,classic_bike,1,16.23
 HB202,HB602,2025-01,weekend,member,electric_bike,4,16.43
 HB202,HB602,2025-04,weekday,casual,classic_bike,3,22.59
 HB202,HB602,2025-04,weekday,casual,electric_bike,2,7.51
@@ -7230,7 +7230,7 @@ HB203,HB305,2025-01,weekday,member,classic_bike,3,22.65
 HB203,HB305,2025-01,weekday,member,electric_bike,5,31.4
 HB203,HB305,2025-01,weekend,casual,classic_bike,1,9.44
 HB203,HB305,2025-01,weekend,casual,electric_bike,3,20.76
-HB203,HB305,2025-01,weekend,member,electric_bike,2,14.55
+HB203,HB305,2025-01,weekend,member,electric_bike,2,14.54
 HB203,HB305,2025-04,weekday,casual,electric_bike,2,11.61
 HB203,HB305,2025-04,weekday,member,classic_bike,4,87.36
 HB203,HB305,2025-04,weekday,member,electric_bike,8,57.68
@@ -8518,7 +8518,7 @@ HB301,HB611,2025-04,weekday,member,electric_bike,2,9.08
 HB301,HB611,2025-04,weekend,casual,electric_bike,2,7.84
 HB301,HB611,2025-07,weekday,casual,classic_bike,1,11.74
 HB301,HB611,2025-07,weekday,casual,electric_bike,4,37.33
-HB301,HB611,2025-07,weekday,member,classic_bike,5,32.67
+HB301,HB611,2025-07,weekday,member,classic_bike,5,32.66
 HB301,HB611,2025-07,weekday,member,electric_bike,3,35.9
 HB301,HB611,2025-07,weekend,casual,electric_bike,2,9.89
 HB301,HB611,2025-07,weekend,member,electric_bike,1,7.13
@@ -10133,7 +10133,7 @@ HB303,HB601,2025-01,weekend,member,electric_bike,2,4.32
 HB303,HB601,2025-04,weekday,casual,classic_bike,1,28.86
 HB303,HB601,2025-04,weekday,casual,electric_bike,1,6.87
 HB303,HB601,2025-04,weekday,member,classic_bike,24,56.87
-HB303,HB601,2025-04,weekday,member,electric_bike,12,33.49
+HB303,HB601,2025-04,weekday,member,electric_bike,12,33.48
 HB303,HB601,2025-04,weekend,casual,electric_bike,1,2.26
 HB303,HB601,2025-04,weekend,member,classic_bike,6,36.25
 HB303,HB601,2025-04,weekend,member,electric_bike,6,10.14
@@ -10588,7 +10588,7 @@ HB304,HB102,2025-04,weekday,member,classic_bike,21,161.27
 HB304,HB102,2025-04,weekday,member,electric_bike,74,515.91
 HB304,HB102,2025-04,weekend,casual,classic_bike,1,7.73
 HB304,HB102,2025-04,weekend,casual,electric_bike,3,21.2
-HB304,HB102,2025-04,weekend,member,classic_bike,2,19.06
+HB304,HB102,2025-04,weekend,member,classic_bike,2,19.05
 HB304,HB102,2025-04,weekend,member,electric_bike,17,110.02
 HB304,HB103,2025-01,weekday,member,electric_bike,7,52.92
 HB304,HB103,2025-01,weekend,member,electric_bike,1,8.34
@@ -11126,7 +11126,7 @@ HB304,HB602,2025-10,weekday,casual,electric_bike,5,29.85
 HB304,HB602,2025-10,weekday,member,classic_bike,3,17.43
 HB304,HB602,2025-10,weekday,member,electric_bike,16,95.15
 HB304,HB602,2025-10,weekend,casual,classic_bike,1,6.86
-HB304,HB602,2025-10,weekend,member,electric_bike,5,29.78
+HB304,HB602,2025-10,weekend,member,electric_bike,5,29.77
 HB304,HB603,2025-01,weekday,casual,electric_bike,2,12.12
 HB304,HB603,2025-01,weekday,member,classic_bike,3,21.65
 HB304,HB603,2025-01,weekday,member,electric_bike,15,65.37
@@ -14236,7 +14236,7 @@ HB402,JC022,2025-04,weekend,casual,electric_bike,2,13.87
 HB402,JC022,2025-04,weekend,member,electric_bike,2,13.4
 HB402,JC022,2025-07,weekday,casual,electric_bike,1,11.0
 HB402,JC022,2025-07,weekday,member,electric_bike,22,148.43
-HB402,JC022,2025-07,weekend,casual,electric_bike,1,6.85
+HB402,JC022,2025-07,weekend,casual,electric_bike,1,6.84
 HB402,JC022,2025-07,weekend,member,electric_bike,2,13.11
 HB402,JC022,2025-10,weekday,casual,electric_bike,1,8.5
 HB402,JC022,2025-10,weekday,member,electric_bike,17,118.18
@@ -14345,7 +14345,7 @@ HB402,JC072,2025-10,weekday,member,classic_bike,1,13.94
 HB402,JC072,2025-10,weekday,member,electric_bike,1,13.09
 HB402,JC074,2025-01,weekday,member,electric_bike,4,34.35
 HB402,JC074,2025-01,weekend,member,classic_bike,1,10.97
-HB402,JC074,2025-04,weekday,casual,electric_bike,1,8.05
+HB402,JC074,2025-04,weekday,casual,electric_bike,1,8.04
 HB402,JC074,2025-04,weekday,member,classic_bike,2,18.36
 HB402,JC074,2025-04,weekday,member,electric_bike,2,17.43
 HB402,JC074,2025-04,weekend,casual,electric_bike,1,8.89
@@ -16985,7 +16985,7 @@ HB408,JC013,2025-07,weekend,casual,electric_bike,1,16.77
 HB408,JC013,2025-10,weekday,member,classic_bike,1,14.09
 HB408,JC013,2025-10,weekday,member,electric_bike,1,13.75
 HB408,JC013,2025-10,weekend,member,electric_bike,2,23.76
-HB408,JC014,2025-01,weekday,member,classic_bike,1,13.14
+HB408,JC014,2025-01,weekday,member,classic_bike,1,13.13
 HB408,JC014,2025-01,weekday,member,electric_bike,1,11.87
 HB408,JC014,2025-04,weekday,member,classic_bike,1,23.75
 HB408,JC014,2025-07,weekday,casual,electric_bike,1,17.74
@@ -19620,7 +19620,7 @@ HB502,HB304,2025-01,weekend,member,electric_bike,3,14.99
 HB502,HB304,2025-04,weekday,casual,classic_bike,5,43.24
 HB502,HB304,2025-04,weekday,casual,electric_bike,10,55.26
 HB502,HB304,2025-04,weekday,member,classic_bike,3,18.48
-HB502,HB304,2025-04,weekday,member,electric_bike,12,52.24
+HB502,HB304,2025-04,weekday,member,electric_bike,12,52.23
 HB502,HB304,2025-04,weekend,member,electric_bike,2,10.16
 HB502,HB304,2025-07,weekday,casual,classic_bike,4,27.63
 HB502,HB304,2025-07,weekday,casual,electric_bike,8,51.39
@@ -21163,7 +21163,7 @@ HB505,HB608,2025-04,weekday,member,classic_bike,8,58.45
 HB505,HB608,2025-04,weekday,member,electric_bike,7,33.92
 HB505,HB608,2025-04,weekend,member,classic_bike,3,23.26
 HB505,HB608,2025-04,weekend,member,electric_bike,4,22.39
-HB505,HB608,2025-07,weekday,casual,classic_bike,2,27.49
+HB505,HB608,2025-07,weekday,casual,classic_bike,2,27.48
 HB505,HB608,2025-07,weekday,casual,electric_bike,6,36.8
 HB505,HB608,2025-07,weekday,member,classic_bike,13,103.75
 HB505,HB608,2025-07,weekday,member,electric_bike,4,21.84
@@ -23883,7 +23883,7 @@ HB601,JC105,2025-01,weekend,member,classic_bike,1,8.37
 HB601,JC105,2025-01,weekend,member,electric_bike,2,15.95
 HB601,JC105,2025-04,weekday,casual,electric_bike,3,19.82
 HB601,JC105,2025-04,weekday,member,classic_bike,4,34.07
-HB601,JC105,2025-04,weekday,member,electric_bike,5,49.57
+HB601,JC105,2025-04,weekday,member,electric_bike,5,49.56
 HB601,JC105,2025-04,weekend,casual,classic_bike,1,7.48
 HB601,JC105,2025-04,weekend,casual,electric_bike,2,11.96
 HB601,JC105,2025-04,weekend,member,electric_bike,4,30.66
@@ -25060,7 +25060,7 @@ HB603,HB302,2025-10,weekday,member,electric_bike,11,40.03
 HB603,HB302,2025-10,weekend,casual,electric_bike,2,7.69
 HB603,HB302,2025-10,weekend,member,electric_bike,3,11.03
 HB603,HB303,2025-01,weekday,casual,electric_bike,1,3.57
-HB603,HB303,2025-01,weekday,member,classic_bike,7,24.46
+HB603,HB303,2025-01,weekday,member,classic_bike,7,24.45
 HB603,HB303,2025-01,weekday,member,electric_bike,10,24.23
 HB603,HB303,2025-01,weekend,casual,electric_bike,1,2.66
 HB603,HB303,2025-01,weekend,member,classic_bike,2,6.76
@@ -27981,7 +27981,7 @@ HB609,JC116,2025-10,weekend,casual,electric_bike,1,12.21
 HB609,JC118,2025-10,weekend,casual,electric_bike,1,16.5
 HB609,JC121,2025-10,weekday,member,electric_bike,1,16.87
 HB610,6432.15,2025-10,weekday,member,electric_bike,1,29.23
-HB610,6492.08,2025-10,weekday,member,electric_bike,1,21.49
+HB610,6492.08,2025-10,weekday,member,electric_bike,1,21.48
 HB610,6765.01,2025-10,weekday,member,electric_bike,1,11.81
 HB610,HB101,2025-01,weekday,member,electric_bike,4,37.49
 HB610,HB101,2025-01,weekend,member,electric_bike,1,9.11
@@ -29142,7 +29142,7 @@ HB611,HB501,2025-04,weekend,casual,electric_bike,4,41.13
 HB611,HB501,2025-04,weekend,member,electric_bike,3,15.29
 HB611,HB501,2025-07,weekday,casual,classic_bike,3,25.45
 HB611,HB501,2025-07,weekday,casual,electric_bike,6,49.89
-HB611,HB501,2025-07,weekday,member,classic_bike,9,55.5
+HB611,HB501,2025-07,weekday,member,classic_bike,9,55.49
 HB611,HB501,2025-07,weekday,member,electric_bike,23,120.59
 HB611,HB501,2025-07,weekend,casual,classic_bike,4,34.1
 HB611,HB501,2025-07,weekend,casual,electric_bike,2,27.98
@@ -31024,7 +31024,7 @@ JC002,JC094,2025-07,weekday,casual,classic_bike,2,71.95
 JC002,JC094,2025-07,weekday,casual,electric_bike,1,36.0
 JC002,JC094,2025-07,weekday,member,classic_bike,1,44.53
 JC002,JC094,2025-07,weekday,member,electric_bike,1,35.09
-JC002,JC094,2025-07,weekend,member,classic_bike,1,53.03
+JC002,JC094,2025-07,weekend,member,classic_bike,1,53.02
 JC002,JC094,2025-10,weekday,member,electric_bike,10,128.46
 JC002,JC095,2025-01,weekday,member,electric_bike,3,40.89
 JC002,JC095,2025-01,weekend,member,electric_bike,1,12.44
@@ -31979,7 +31979,7 @@ JC003,JC084,2025-07,weekday,member,electric_bike,22,160.71
 JC003,JC084,2025-07,weekend,casual,electric_bike,1,6.83
 JC003,JC084,2025-07,weekend,member,electric_bike,2,12.92
 JC003,JC084,2025-10,weekday,casual,electric_bike,4,28.75
-JC003,JC084,2025-10,weekday,member,classic_bike,8,91.1
+JC003,JC084,2025-10,weekday,member,classic_bike,8,91.09
 JC003,JC084,2025-10,weekday,member,electric_bike,9,73.57
 JC003,JC084,2025-10,weekend,casual,electric_bike,2,16.96
 JC003,JC084,2025-10,weekend,member,electric_bike,1,6.66
@@ -32588,7 +32588,7 @@ JC006,HB611,2025-04,weekend,casual,classic_bike,2,52.73
 JC006,HB611,2025-04,weekend,casual,electric_bike,3,44.39
 JC006,HB611,2025-04,weekend,member,classic_bike,1,31.21
 JC006,HB611,2025-04,weekend,member,electric_bike,2,28.28
-JC006,HB611,2025-07,weekday,casual,classic_bike,6,122.73
+JC006,HB611,2025-07,weekday,casual,classic_bike,6,122.72
 JC006,HB611,2025-07,weekday,casual,electric_bike,4,57.77
 JC006,HB611,2025-07,weekday,member,classic_bike,6,139.22
 JC006,HB611,2025-07,weekday,member,electric_bike,4,57.43
@@ -33011,7 +33011,7 @@ JC006,JC059,2025-10,weekday,member,electric_bike,1,17.06
 JC006,JC063,2025-07,weekday,member,electric_bike,1,17.52
 JC006,JC065,2025-04,weekday,casual,electric_bike,1,11.71
 JC006,JC065,2025-07,weekday,member,electric_bike,1,27.59
-JC006,JC065,2025-07,weekend,member,classic_bike,1,20.64
+JC006,JC065,2025-07,weekend,member,classic_bike,1,20.63
 JC006,JC065,2025-10,weekday,casual,electric_bike,1,22.49
 JC006,JC065,2025-10,weekend,member,electric_bike,2,31.57
 JC006,JC066,2025-01,weekday,casual,electric_bike,1,5.28
@@ -34431,7 +34431,7 @@ JC008,JC066,2025-10,weekend,casual,classic_bike,4,56.06
 JC008,JC066,2025-10,weekend,casual,electric_bike,5,62.11
 JC008,JC066,2025-10,weekend,member,classic_bike,15,57.16
 JC008,JC066,2025-10,weekend,member,electric_bike,10,93.47
-JC008,JC072,2025-01,weekday,casual,electric_bike,1,6.07
+JC008,JC072,2025-01,weekday,casual,electric_bike,1,6.06
 JC008,JC072,2025-01,weekday,member,electric_bike,1,7.0
 JC008,JC072,2025-01,weekend,member,classic_bike,1,22.09
 JC008,JC072,2025-04,weekday,member,classic_bike,1,10.18
@@ -34869,7 +34869,7 @@ JC009,HB101,2025-07,weekday,casual,electric_bike,3,42.59
 JC009,HB101,2025-07,weekday,member,classic_bike,3,44.39
 JC009,HB101,2025-07,weekday,member,electric_bike,9,135.14
 JC009,HB101,2025-07,weekend,casual,classic_bike,2,44.38
-JC009,HB101,2025-07,weekend,casual,electric_bike,1,10.98
+JC009,HB101,2025-07,weekend,casual,electric_bike,1,10.97
 JC009,HB101,2025-07,weekend,member,electric_bike,4,30.5
 JC009,HB101,2025-10,weekday,casual,electric_bike,4,39.92
 JC009,HB101,2025-10,weekday,member,classic_bike,1,10.18
@@ -35143,7 +35143,7 @@ JC009,HB502,2025-07,weekend,casual,electric_bike,3,88.0
 JC009,HB502,2025-07,weekend,member,classic_bike,2,73.9
 JC009,HB502,2025-07,weekend,member,electric_bike,3,37.8
 JC009,HB502,2025-10,weekday,casual,electric_bike,1,15.09
-JC009,HB502,2025-10,weekday,member,classic_bike,2,36.53
+JC009,HB502,2025-10,weekday,member,classic_bike,2,36.52
 JC009,HB502,2025-10,weekday,member,electric_bike,2,24.77
 JC009,HB502,2025-10,weekend,casual,classic_bike,2,37.21
 JC009,HB502,2025-10,weekend,member,electric_bike,1,15.38
@@ -36268,7 +36268,7 @@ JC013,HB101,2025-01,weekend,casual,electric_bike,1,14.72
 JC013,HB101,2025-04,weekday,casual,electric_bike,1,11.69
 JC013,HB101,2025-04,weekday,member,electric_bike,1,18.5
 JC013,HB101,2025-07,weekday,casual,electric_bike,3,41.04
-JC013,HB101,2025-07,weekday,member,classic_bike,2,26.42
+JC013,HB101,2025-07,weekday,member,classic_bike,2,26.41
 JC013,HB101,2025-07,weekday,member,electric_bike,2,28.61
 JC013,HB101,2025-07,weekend,casual,electric_bike,1,18.8
 JC013,HB101,2025-07,weekend,member,electric_bike,1,11.67
@@ -37973,7 +37973,7 @@ JC014,JC052,2025-10,weekday,member,electric_bike,19,141.76
 JC014,JC052,2025-10,weekend,casual,classic_bike,2,32.54
 JC014,JC052,2025-10,weekend,casual,electric_bike,1,6.72
 JC014,JC052,2025-10,weekend,member,classic_bike,1,57.18
-JC014,JC052,2025-10,weekend,member,electric_bike,7,55.17
+JC014,JC052,2025-10,weekend,member,electric_bike,7,55.16
 JC014,JC053,2025-01,weekday,member,electric_bike,2,32.98
 JC014,JC053,2025-04,weekday,member,electric_bike,2,25.03
 JC014,JC053,2025-04,weekend,casual,electric_bike,1,25.05
@@ -41274,7 +41274,7 @@ JC022,JC104,2025-07,weekday,casual,electric_bike,3,63.19
 JC022,JC104,2025-10,weekday,casual,classic_bike,1,14.78
 JC022,JC105,2025-01,weekday,member,electric_bike,14,66.74
 JC022,JC105,2025-01,weekend,member,electric_bike,2,14.74
-JC022,JC105,2025-04,weekday,member,classic_bike,2,11.57
+JC022,JC105,2025-04,weekday,member,classic_bike,2,11.56
 JC022,JC105,2025-04,weekday,member,electric_bike,13,60.77
 JC022,JC105,2025-04,weekend,member,electric_bike,1,8.87
 JC022,JC105,2025-07,weekday,casual,classic_bike,2,31.83
@@ -42190,7 +42190,7 @@ JC023,JC104,2025-07,weekday,member,classic_bike,7,83.52
 JC023,JC104,2025-07,weekday,member,electric_bike,5,44.79
 JC023,JC104,2025-07,weekend,casual,classic_bike,1,8.23
 JC023,JC104,2025-07,weekend,member,classic_bike,1,10.63
-JC023,JC104,2025-07,weekend,member,electric_bike,1,8.82
+JC023,JC104,2025-07,weekend,member,electric_bike,1,8.81
 JC023,JC104,2025-10,weekday,casual,electric_bike,7,34.71
 JC023,JC104,2025-10,weekday,member,classic_bike,9,86.69
 JC023,JC104,2025-10,weekday,member,electric_bike,12,91.6
@@ -42640,7 +42640,7 @@ JC024,JC018,2025-04,weekday,member,electric_bike,1,3.78
 JC024,JC018,2025-04,weekend,member,classic_bike,1,5.69
 JC024,JC018,2025-04,weekend,member,electric_bike,1,6.53
 JC024,JC018,2025-07,weekday,casual,classic_bike,1,8.22
-JC024,JC018,2025-07,weekday,casual,electric_bike,1,5.4
+JC024,JC018,2025-07,weekday,casual,electric_bike,1,5.39
 JC024,JC018,2025-07,weekday,member,electric_bike,10,62.21
 JC024,JC018,2025-07,weekend,casual,classic_bike,1,7.52
 JC024,JC018,2025-07,weekend,casual,electric_bike,4,35.42
@@ -43843,7 +43843,7 @@ JC032,HB203,2025-01,weekday,member,classic_bike,1,21.71
 JC032,HB203,2025-07,weekday,casual,electric_bike,1,52.46
 JC032,HB203,2025-07,weekday,member,classic_bike,1,14.32
 JC032,HB203,2025-07,weekend,casual,electric_bike,1,17.05
-JC032,HB203,2025-07,weekend,member,classic_bike,1,41.75
+JC032,HB203,2025-07,weekend,member,classic_bike,1,41.74
 JC032,HB203,2025-10,weekday,casual,electric_bike,1,19.82
 JC032,HB203,2025-10,weekday,member,classic_bike,1,25.46
 JC032,HB301,2025-04,weekday,member,electric_bike,1,14.55
@@ -44973,7 +44973,7 @@ JC034,HB105,2025-04,weekend,casual,electric_bike,1,8.67
 JC034,HB105,2025-07,weekday,casual,electric_bike,1,12.42
 JC034,HB105,2025-07,weekday,member,electric_bike,9,135.15
 JC034,HB105,2025-07,weekend,member,electric_bike,1,8.97
-JC034,HB105,2025-10,weekday,casual,electric_bike,1,6.76
+JC034,HB105,2025-10,weekday,casual,electric_bike,1,6.75
 JC034,HB105,2025-10,weekday,member,electric_bike,1,8.73
 JC034,HB105,2025-10,weekend,casual,classic_bike,2,40.51
 JC034,HB105,2025-10,weekend,casual,electric_bike,3,24.63
@@ -45356,7 +45356,7 @@ JC034,JC055,2025-10,weekday,member,electric_bike,1,11.88
 JC034,JC057,2025-01,weekday,casual,electric_bike,2,8.26
 JC034,JC057,2025-01,weekday,member,electric_bike,5,24.31
 JC034,JC057,2025-01,weekend,member,electric_bike,1,7.62
-JC034,JC057,2025-04,weekday,casual,electric_bike,1,8.39
+JC034,JC057,2025-04,weekday,casual,electric_bike,1,8.38
 JC034,JC057,2025-04,weekday,member,classic_bike,1,10.54
 JC034,JC057,2025-04,weekday,member,electric_bike,3,23.56
 JC034,JC057,2025-04,weekend,casual,electric_bike,1,5.92
@@ -47029,7 +47029,7 @@ JC038,JC076,2025-04,weekday,casual,electric_bike,2,14.63
 JC038,JC076,2025-04,weekday,member,classic_bike,1,8.08
 JC038,JC076,2025-04,weekday,member,electric_bike,6,39.31
 JC038,JC076,2025-04,weekend,member,electric_bike,2,13.11
-JC038,JC076,2025-07,weekday,casual,classic_bike,1,13.01
+JC038,JC076,2025-07,weekday,casual,classic_bike,1,13.0
 JC038,JC076,2025-07,weekday,casual,electric_bike,1,9.3
 JC038,JC076,2025-07,weekday,member,classic_bike,2,22.3
 JC038,JC076,2025-07,weekday,member,electric_bike,3,20.51
@@ -48266,7 +48266,7 @@ JC052,JC104,2025-10,weekend,casual,classic_bike,2,50.64
 JC052,JC104,2025-10,weekend,casual,electric_bike,1,7.96
 JC052,JC104,2025-10,weekend,member,classic_bike,1,16.09
 JC052,JC104,2025-10,weekend,member,electric_bike,2,15.71
-JC052,JC105,2025-07,weekday,member,electric_bike,3,41.18
+JC052,JC105,2025-07,weekday,member,electric_bike,3,41.17
 JC052,JC105,2025-07,weekend,casual,classic_bike,1,22.8
 JC052,JC105,2025-07,weekend,casual,electric_bike,1,9.96
 JC052,JC105,2025-07,weekend,member,electric_bike,3,29.94
@@ -48732,7 +48732,7 @@ JC053,JC093,2025-04,weekday,casual,classic_bike,2,70.32
 JC053,JC093,2025-04,weekday,casual,electric_bike,2,5.64
 JC053,JC093,2025-04,weekday,member,classic_bike,27,418.4
 JC053,JC093,2025-04,weekday,member,electric_bike,4,11.01
-JC053,JC093,2025-04,weekend,member,classic_bike,8,161.39
+JC053,JC093,2025-04,weekend,member,classic_bike,8,161.38
 JC053,JC093,2025-04,weekend,member,electric_bike,2,9.83
 JC053,JC093,2025-07,weekday,casual,electric_bike,1,6.93
 JC053,JC093,2025-07,weekday,member,classic_bike,17,260.33
@@ -50706,7 +50706,7 @@ JC059,HB601,2025-04,weekday,member,electric_bike,3,22.4
 JC059,HB601,2025-07,weekday,casual,electric_bike,2,14.11
 JC059,HB601,2025-07,weekend,member,electric_bike,1,17.37
 JC059,HB601,2025-10,weekday,casual,electric_bike,1,9.57
-JC059,HB601,2025-10,weekday,member,electric_bike,4,33.1
+JC059,HB601,2025-10,weekday,member,electric_bike,4,33.09
 JC059,HB602,2025-01,weekday,casual,electric_bike,1,12.59
 JC059,HB602,2025-01,weekday,member,classic_bike,1,12.35
 JC059,HB602,2025-04,weekday,member,electric_bike,6,70.79
@@ -51487,7 +51487,7 @@ JC065,JC055,2025-04,weekday,member,classic_bike,2,16.51
 JC065,JC055,2025-04,weekday,member,electric_bike,10,54.42
 JC065,JC055,2025-07,weekday,casual,electric_bike,1,5.72
 JC065,JC055,2025-07,weekday,member,classic_bike,1,28.06
-JC065,JC055,2025-07,weekend,casual,electric_bike,1,6.8
+JC065,JC055,2025-07,weekend,casual,electric_bike,1,6.79
 JC065,JC055,2025-07,weekend,member,electric_bike,1,6.73
 JC065,JC055,2025-10,weekday,member,classic_bike,1,8.44
 JC065,JC055,2025-10,weekday,member,electric_bike,5,38.6
@@ -51678,7 +51678,7 @@ JC065,JC116,2025-10,weekday,casual,electric_bike,1,13.63
 JC065,JC116,2025-10,weekday,member,electric_bike,10,145.35
 JC065,JC116,2025-10,weekend,member,electric_bike,1,14.36
 JC065,JC117,2025-10,weekday,member,classic_bike,1,16.82
-JC065,JC122,2025-10,weekday,member,classic_bike,2,25.08
+JC065,JC122,2025-10,weekday,member,classic_bike,2,25.07
 JC065,JC124,2025-10,weekday,member,electric_bike,1,13.77
 JC065,JC127,2025-10,weekday,casual,electric_bike,1,24.91
 JC066,5096.12,2025-07,weekday,member,electric_bike,1,22.36
@@ -55397,7 +55397,7 @@ JC076,HB608,2025-04,weekend,casual,electric_bike,1,16.7
 JC076,HB608,2025-07,weekday,casual,classic_bike,2,55.29
 JC076,HB608,2025-07,weekday,casual,electric_bike,1,52.07
 JC076,HB608,2025-07,weekday,member,electric_bike,1,52.02
-JC076,HB608,2025-07,weekend,casual,electric_bike,1,17.97
+JC076,HB608,2025-07,weekend,casual,electric_bike,1,17.96
 JC076,HB608,2025-10,weekend,member,classic_bike,1,23.48
 JC076,HB609,2025-04,weekday,member,classic_bike,1,17.97
 JC076,HB609,2025-10,weekday,member,classic_bike,1,15.53
@@ -60016,7 +60016,7 @@ JC093,JC052,2025-07,weekday,casual,electric_bike,1,8.12
 JC093,JC052,2025-07,weekday,member,classic_bike,1,11.2
 JC093,JC052,2025-07,weekday,member,electric_bike,1,12.63
 JC093,JC053,2025-01,weekday,member,classic_bike,1,4.84
-JC093,JC053,2025-01,weekday,member,electric_bike,1,8.64
+JC093,JC053,2025-01,weekday,member,electric_bike,1,8.63
 JC093,JC053,2025-04,weekday,casual,electric_bike,2,6.44
 JC093,JC053,2025-04,weekday,member,classic_bike,3,11.69
 JC093,JC053,2025-04,weekday,member,electric_bike,4,9.01
@@ -60254,7 +60254,7 @@ JC093,JC109,2025-07,weekday,member,classic_bike,25,151.95
 JC093,JC109,2025-07,weekday,member,electric_bike,113,472.36
 JC093,JC109,2025-07,weekend,casual,classic_bike,3,18.47
 JC093,JC109,2025-07,weekend,casual,electric_bike,7,22.29
-JC093,JC109,2025-07,weekend,member,classic_bike,12,77.65
+JC093,JC109,2025-07,weekend,member,classic_bike,12,77.64
 JC093,JC109,2025-07,weekend,member,electric_bike,34,146.63
 JC093,JC109,2025-10,weekday,casual,classic_bike,8,42.33
 JC093,JC109,2025-10,weekday,casual,electric_bike,53,251.16
@@ -61401,7 +61401,7 @@ JC097,JC009,2025-04,weekday,casual,electric_bike,2,16.28
 JC097,JC009,2025-04,weekday,member,classic_bike,2,20.93
 JC097,JC009,2025-04,weekday,member,electric_bike,10,56.48
 JC097,JC009,2025-04,weekend,casual,electric_bike,1,11.84
-JC097,JC009,2025-04,weekend,member,classic_bike,4,44.72
+JC097,JC009,2025-04,weekend,member,classic_bike,4,44.71
 JC097,JC009,2025-04,weekend,member,electric_bike,3,22.78
 JC097,JC009,2025-07,weekday,casual,classic_bike,2,20.0
 JC097,JC009,2025-07,weekday,casual,electric_bike,3,24.97
@@ -63033,7 +63033,7 @@ JC098,JC110,2025-10,weekend,casual,electric_bike,2,19.46
 JC098,JC110,2025-10,weekend,member,classic_bike,1,12.95
 JC098,JC110,2025-10,weekend,member,electric_bike,1,32.21
 JC098,JC115,2025-01,weekday,casual,classic_bike,1,9.32
-JC098,JC115,2025-01,weekday,member,classic_bike,6,44.97
+JC098,JC115,2025-01,weekday,member,classic_bike,6,44.96
 JC098,JC115,2025-01,weekday,member,electric_bike,5,23.86
 JC098,JC115,2025-01,weekend,member,electric_bike,2,11.47
 JC098,JC115,2025-04,weekday,casual,classic_bike,1,11.16
@@ -63490,7 +63490,7 @@ JC099,JC066,2025-07,weekday,casual,classic_bike,2,46.42
 JC099,JC066,2025-07,weekday,casual,electric_bike,1,13.73
 JC099,JC066,2025-07,weekday,member,electric_bike,6,185.95
 JC099,JC066,2025-10,weekday,casual,electric_bike,1,8.78
-JC099,JC066,2025-10,weekday,member,classic_bike,5,84.56
+JC099,JC066,2025-10,weekday,member,classic_bike,5,84.55
 JC099,JC066,2025-10,weekday,member,electric_bike,6,80.64
 JC099,JC066,2025-10,weekend,casual,electric_bike,1,14.31
 JC099,JC066,2025-10,weekend,member,electric_bike,3,45.21
@@ -63733,7 +63733,7 @@ JC099,JC104,2025-07,weekday,member,electric_bike,1,7.39
 JC099,JC104,2025-07,weekend,casual,classic_bike,1,13.15
 JC099,JC104,2025-07,weekend,casual,electric_bike,1,7.96
 JC099,JC104,2025-07,weekend,member,classic_bike,3,38.14
-JC099,JC104,2025-07,weekend,member,electric_bike,1,10.26
+JC099,JC104,2025-07,weekend,member,electric_bike,1,10.25
 JC099,JC104,2025-10,weekday,casual,electric_bike,9,66.72
 JC099,JC104,2025-10,weekday,member,classic_bike,5,51.17
 JC099,JC104,2025-10,weekday,member,electric_bike,5,28.84
@@ -68379,7 +68379,7 @@ JC109,JC022,2025-07,weekend,casual,electric_bike,1,7.69
 JC109,JC022,2025-07,weekend,member,classic_bike,1,12.07
 JC109,JC022,2025-07,weekend,member,electric_bike,1,7.21
 JC109,JC022,2025-10,weekday,casual,electric_bike,1,12.24
-JC109,JC022,2025-10,weekday,member,classic_bike,1,7.1
+JC109,JC022,2025-10,weekday,member,classic_bike,1,7.09
 JC109,JC022,2025-10,weekday,member,electric_bike,5,29.82
 JC109,JC022,2025-10,weekend,member,electric_bike,2,12.84
 JC109,JC023,2025-01,weekday,member,electric_bike,10,63.71
@@ -70012,7 +70012,7 @@ JC115,HB105,2025-07,weekend,member,electric_bike,1,26.4
 JC115,HB106,2025-07,weekday,casual,electric_bike,2,44.73
 JC115,HB106,2025-07,weekday,member,electric_bike,4,65.02
 JC115,HB106,2025-07,weekend,casual,classic_bike,3,54.38
-JC115,HB106,2025-07,weekend,casual,electric_bike,4,56.42
+JC115,HB106,2025-07,weekend,casual,electric_bike,4,56.41
 JC115,HB106,2025-10,weekday,casual,classic_bike,1,17.91
 JC115,HB106,2025-10,weekday,casual,electric_bike,3,46.29
 JC115,HB106,2025-10,weekday,member,electric_bike,1,13.5
@@ -71554,7 +71554,7 @@ JC116,HB401,2025-10,weekday,member,electric_bike,3,29.32
 JC116,HB401,2025-10,weekend,member,classic_bike,1,14.11
 JC116,HB401,2025-10,weekend,member,electric_bike,1,10.64
 JC116,HB402,2025-01,weekday,member,classic_bike,3,53.37
-JC116,HB402,2025-01,weekday,member,electric_bike,2,20.65
+JC116,HB402,2025-01,weekday,member,electric_bike,2,20.64
 JC116,HB402,2025-01,weekend,member,electric_bike,1,9.61
 JC116,HB402,2025-04,weekday,casual,classic_bike,1,12.82
 JC116,HB402,2025-04,weekday,member,classic_bike,1,14.98

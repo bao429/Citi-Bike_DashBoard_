@@ -5,8 +5,8 @@
     python preprocessing/run_pipeline.py --input a.zip b.zip
 
 Steps:
-  1. citibike_prep.py   clean the raw trips -> data/processed/profile.md, summary/*.csv, trips_clean.parquet
-  2. user_type_prep.py  user-type tables    -> data/processed/summary/
+  1. citibike_prep.py   clean the raw trips -> profile.md, profile.json, trips_clean.parquet, summary/stations.csv
+  2. user_type_prep.py  exact duration stats -> summary/duration_stats*.csv (and checks the binned medians)
   3. hub_tables.py      dashboard tables    -> data/processed/hub/
 
 Safe to run again: each step overwrites its own outputs and nothing needs to be edited by hand.
