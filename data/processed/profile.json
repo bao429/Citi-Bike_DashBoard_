@@ -1,0 +1,32 @@
+{
+  "columns": [
+    "ride_id",
+    "rideable_type",
+    "started_at",
+    "ended_at",
+    "start_station_name",
+    "start_station_id",
+    "end_station_name",
+    "end_station_id",
+    "start_lat",
+    "start_lng",
+    "end_lat",
+    "end_lng",
+    "member_casual"
+  ],
+  "rows_raw": 344095,
+  "file_months": [
+    "202501",
+    "202504",
+    "202507",
+    "202510"
+  ],
+  "kept_trips": 342730,
+  "kept_od": 341577,
+  "route_trips": 330333,
+  "round_trips": 11244,
+  "kept_no_end_station": 1153,
+  "stations": 337,
+  "raw_csv_bytes": 74824266,
+  "runtime_s": 1.1
+}

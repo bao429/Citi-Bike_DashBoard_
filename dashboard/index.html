@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citi Bike JC Ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try { const t = localStorage.getItem("cb-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand"><b>Citi Bike JC Ops</b><span>Jersey City &amp; Hoboken</span></div>
+    <nav class="tabs" id="tabs" aria-label="Workspaces"></nav>
+    <div class="spacer"></div>
+    <span class="fsum" id="fsum"></span>
+    <button class="icon-btn" id="about-btn" type="button" aria-haspopup="dialog">ⓘ About</button>
+    <button class="icon-btn" id="theme" type="button">Dark mode</button>
+  </header>
+  <div class="filters" role="toolbar" aria-label="Filters" id="filters"></div>
+  <main class="view" id="view"><div class="boot">Loading trip tables…</div></main>
+  <div id="tip" hidden></div>
+  <dialog id="about" aria-labelledby="about-h"><div class="about-in" id="about-body"></div></dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
