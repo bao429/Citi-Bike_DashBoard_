@@ -86,7 +86,9 @@ function buildFooter() {
   const m = D.meta || {};
   $("foot").innerHTML = `<span>Data: Citi Bike trip histories (Jersey City &amp; Hoboken), ${D.months.map(monthShort).join(", ")} ${D.months[0]?.slice(0, 4) ?? ""}</span>
     <span>${fmt.int(m.kept_trips ?? 0)} trips after cleaning · tables built ${esc(m.generated_at ?? "")}</span>
-    <span>Rebuild: <code>python preprocessing/run_pipeline.py</code></span>`;
+    <span>Rebuild: <code>python preprocessing/run_pipeline.py</code></span>
+    <span>Citi Bike System Data, used under the <a href="https://citibikenyc.com/data-sharing-policy" target="_blank" rel="noopener">NYCBS Data Use Policy</a>. Student project, not affiliated with or endorsed by Citi Bike or Lyft.</span>
+    ${(m.days_without_trips || []).length ? `<span class="warn">No trips at all on ${m.days_without_trips.length} day(s): ${esc(m.days_without_trips.join(", "))}. Check the source files before reading daily patterns.</span>` : ""}`;
 }
 
 // ---------------------------------------------------------------- views and cards
@@ -126,7 +128,7 @@ function addCard(grid, view, spec, i, before = null) {
   }
   const def = CHARTS[spec.chart];
   if (!def) return;
-  const key = optsKey(view.id, i);
+  const key = `${optsKey(view.id, i)}:${spec.chart}`;   // per chart, so a layout change can't apply old options to a new chart
   const saved = view.explore ? null : store.get(key, null);
   const c = { def, spec, key, opts: { ...def.defaults, ...spec.opts, ...saved }, view };
   const el = document.createElement("article");

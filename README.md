@@ -3,11 +3,13 @@
 An interactive dashboard for Citi Bike trips in Jersey City and Hoboken (January, April, July and October 2025).
 It answers three questions:
 
-| View | Question | Owner |
+| View | Question | Analysis |
 |---|---|---|
 | Riders | How do travel patterns differ between user types? | Hồng Ngọc |
 | Time | How does Citi Bike usage vary over time? | Khai |
-| Routes | What are the most common travel routes between stations? | Bảo |
+| Routes | What are the most common travel routes between stations? | Long (first version), Bảo |
+
+Data pipeline, shared filters and dashboard integration: Bảo.
 
 **Overview** shows all three together. In **Explore** you pick which chart goes in each slot.
 
@@ -44,16 +46,24 @@ The processed tables are committed, so step 1 is only needed after changing the 
   "Route summary".
 - **Comparison charts** (share bars, box plot, summary, heatmaps) always show every group. The filter for that same
   dimension fades the other groups instead of hiding them.
-- **Fair comparisons.** Per-day averages divide by the number of matching calendar days, so a month with five Mondays
-  doesn't look busier. The heatmap can show each group's share of its own trips, so small groups stay readable.
+- **Fair comparisons.** Per-day averages divide by the number of matching calendar days (taken from the calendar, not
+  from the trips, so a day without trips still counts), so a month with five Mondays doesn't look busier. The
+  duration histogram, the heatmap and "When each group rides" show each group's share of its own trips, so the
+  smaller casual group stays readable next to members.
+- **Durations.** The histogram (with a cumulative view) is the main duration chart; the box plot is in Explore.
+  Medians come from 1-minute bins and are checked against the exact values by the pipeline.
+- **Routes are directed.** A→B and B→A are ranked separately; ⇄ marks a route whose opposite direction is in the
+  same top list. Round trips are left out of the rankings.
+- **Any number of months.** Month colours and dash patterns are generated, so the dashboard works with one month
+  or a whole year of trip files.
 
 ## Code layout
 
 ```
 preprocessing/
-  citibike_prep.py     clean raw trips -> profile.md, summary/*.csv, trips_clean.parquet
-  user_type_prep.py    user-type tables -> summary/
-  hub_tables.py        dashboard tables -> data/processed/hub/ (checks every table adds up to the cleaned trips)
+  citibike_prep.py     clean raw trips -> profile.md, profile.json, trips_clean.parquet, summary/stations.csv
+  user_type_prep.py    exact duration stats by user type -> summary/duration_stats*.csv (checks the binned medians)
+  hub_tables.py        dashboard tables -> data/processed/hub/ (checks totals, stations, calendar, map coordinates)
   run_pipeline.py      runs the three steps in order
 dashboard/
   index.html, css/style.css
@@ -63,10 +73,10 @@ dashboard/
   js/theme.js          dimensions, measures, colours, number formats (shared by everyone)
   js/ui.js             tooltip, legend, bar/line chart helpers
   js/views.js          which cards each view shows
-  js/charts/time.js    Khai     - trend, hour of day, day of week, by month
-  js/charts/riders.js  Hồng Ngọc - group comparison, box plot, summary, heatmaps, duration distribution
-  js/charts/routes.js  Bảo      - map, top routes, selected route, top stations
-  js/charts/kpis.js    KPI tiles
+  js/charts/time.js    Q2 - trend, hour of day, day of week, by month
+  js/charts/riders.js  Q1 - group comparison, summary, duration histogram, heatmaps, daily rhythm, mix by month, box plot
+  js/charts/routes.js  Q3 - map, top routes, selected route, route summary, top stations
+  js/charts/kpis.js    KPI tiles (usage, riders and routes)
 ```
 
 To add a chart, write a definition in one of the `js/charts/*.js` files (the format is documented at the top of
@@ -74,5 +84,6 @@ To add a chart, write a definition in one of the `js/charts/*.js` files (the for
 
 ## Data
 
-Citi Bike System Data, https://citibikenyc.com/system-data (NYCBS Data Use Policy). Cleaning rules and row counts
-are in `preprocessing/README.md` and `data/processed/profile.md`.
+Citi Bike System Data, https://citibikenyc.com/system-data, used under the NYCBS Data Use Policy. Student project, not
+affiliated with or endorsed by Citi Bike or Lyft. Cleaning rules, checks and row counts are in
+`preprocessing/README.md`, `data/processed/profile.md` and `data/processed/hub/meta.json`.

@@ -7,7 +7,7 @@ export const VIEWS = [
     title: "Overview",
     intro: "Usage, riders and routes at a glance. Every filter above applies to every chart; click a bar to filter by it.",
     cards: [
-      { chart: "kpis", span: 12, opts: { items: ["total", "member", "ebike", "median", "peak", "busiest"] } },
+      { chart: "kpis", span: 12, opts: { items: ["total", "avgdur", "member", "median", "ebike", "peak"] } },
       { chart: "trend", span: 12, opts: { view: "timeline", measure: "trips", split: "user" } },
       { chart: "hourly", span: 7, opts: { measure: "perday", split: "user" } },
       { span: 5, stack: [{ chart: "share", opts: { dim: "user", measure: "trips" } }, { chart: "share", opts: { dim: "bike", measure: "trips" } }] },
@@ -20,11 +20,11 @@ export const VIEWS = [
     title: "How do travel patterns differ between user types?",
     intro: "Members and casual riders side by side. These charts compare groups, so the User filter fades a group instead of hiding it.",
     cards: [
-      { span: 6, stack: [{ chart: "share", opts: { dim: "user", measure: "trips" } }, { chart: "summary", opts: { dim: "user" } }] },
-      { chart: "box", span: 6, opts: { dim: "user", range: "30" } },
+      { span: 5, stack: [{ chart: "share", opts: { dim: "user", measure: "trips" } }, { chart: "summary", opts: { dim: "user" } }] },
+      { chart: "durdist", span: 7, opts: { split: "user", view: "hist", range: "30" } },
       { chart: "heatmap", span: 12, opts: { facet: "user", metric: "share" } },
-      { chart: "durdist", span: 6, opts: { split: "user" } },
-      { chart: "hourly", span: 6, opts: { measure: "perday", split: "user" } },
+      { chart: "hourshare", span: 7, opts: { dim: "user" } },
+      { chart: "monthmix", span: 5, opts: { dim: "user" } },
     ],
   },
   {
@@ -45,7 +45,8 @@ export const VIEWS = [
     title: "What are the most common travel routes between stations?",
     intro: "Routes keep their direction: A→B and B→A are counted separately. Round trips that end where they started are left out of the ranking.",
     cards: [
-      { chart: "map", span: 8, opts: { size: "dep" } },
+      { chart: "kpis", span: 12, opts: { items: ["routetrips", "pairs", "topshare", "toproute"] } },
+      { chart: "map", span: 8, opts: { size: "dep", stations: "all" } },
       { chart: "toproutes", span: 4 },
       { chart: "routehour", span: 6, opts: { split: "user" } },
       { chart: "routegroup", span: 3, opts: { dim: "user" } },
@@ -63,7 +64,7 @@ export const VIEWS = [
       { chart: "monthly", span: 6, opts: { measure: "perday", split: "bike" } },
       { chart: "share", span: 6, opts: { dim: "bike", measure: "median" } },
       { chart: "heatmap", span: 12, opts: { facet: "bike", metric: "share" } },
-      { chart: "durdist", span: 6, opts: { split: "bike" } },
+      { chart: "box", span: 6, opts: { dim: "bike", range: "30" } },
       { chart: "weekday", span: 6, opts: { measure: "perday", split: "month" } },
     ],
   },

@@ -1,12 +1,13 @@
-// Q1: How do travel patterns differ between user types?  (owner: Hồng Ngọc)
-// Charts: share bars, duration box plot, summary table, weekday x hour heatmaps, duration distribution.
+// Q1: How do travel patterns differ between user types?  (analysis: Hồng Ngọc · integrated into the hub: Bảo)
+// Charts: share bars, summary table, duration histogram/CDF, weekday x hour heatmaps, daily rhythm by group,
+// group mix by month, and a box plot (Explore only; the team chose the histogram as the main duration chart).
 // These charts COMPARE the values of one dimension, so they ignore that dimension's filter and fade the
 // values the filter leaves out instead of hiding them.
 
 import { D, cubeAgg, countDays, histograms, quantile, keyOf } from "../data.js";
-import { DIMS, DIM_OPTIONS, SPLITS, MEASURES, measureOptions, colorOf, nameOf, seriesFor, fmt, hourLabel, WD, WD_LONG, cssVar } from "../theme.js";
+import { DIMS, DIM_OPTIONS, SPLITS, MEASURES, measureOptions, colorOf, nameOf, seriesFor, fmt, hourLabel, hourRange, WD, WD_LONG, cssVar, monthShort, monthLong } from "../theme.js";
 import { state, toggleDim } from "../state.js";
-import { barList, makeSvg, gridY, legend, tipHTML, showTip, hideTip, esc } from "../ui.js";
+import { barList, barChart, lineChart, makeSvg, gridY, legend, tipHTML, showTip, hideTip, esc } from "../ui.js";
 
 const ignoreOwn = dim => ({ [dim]: true });
 const isOut = (dim, v) => (dim === "month" ? !state.F.months.has(v) : state.F[DIMS[dim].filter] !== "all" && state.F[DIMS[dim].filter] !== v);
@@ -193,44 +194,135 @@ export const heatmap = {
   },
 };
 
-// ---------------------------------------------------------------- duration distribution
+// ---------------------------------------------------------------- duration distribution (histogram / CDF)
+// The main duration chart (the team replaced the box plot with a histogram). Each group is scaled to 100%,
+// so a small group is as readable as a large one. Bins are 1 minute; trips beyond the range sit in one
+// "N+ min" bucket at the right instead of being cut off.
 export const durdist = {
-  id: "durdist", name: "Duration distribution", group: "Riders",
-  controls: [{ key: "split", label: "Split by", options: SPLITS }],
-  defaults: { split: "user" },
-  title: () => "How long trips last",
-  sub: () => "Share of each group's trips at each trip length, so groups of different size compare fairly",
-  source: "hub/duration_bins.csv",
+  id: "durdist", name: "Duration histogram", group: "Riders",
+  controls: [
+    { key: "split", label: "Split by", options: SPLITS },
+    { key: "view", label: "Show", options: [["hist", "Histogram"], ["cdf", "Cumulative %"]] },
+    { key: "range", label: "Range", options: [["30", "0–30 min"], ["60", "0–60 min"]] },
+  ],
+  defaults: { split: "user", view: "hist", range: "30" },
+  title: o => (o.view === "cdf" ? "Share of trips shorter than each length" : "How long trips last"),
+  sub: o => (o.view === "cdf"
+    ? "Read across from 50% to find each group's median; a curve further left means shorter trips"
+    : "Share of each group's trips in each 1-minute bin; the last bar holds every longer trip"),
+  source: "hub/duration_bins.csv (1-minute bins)",
   render(body, o, ctx) {
-    const F = state.F, series = seriesFor(o.split, F), hists = histograms(F, o.split);
+    const F = state.F, X = +o.range, cdf = o.view === "cdf";
+    const series = seriesFor(o.split, F), hists = histograms(F, o.split), sums = cubeAgg(F, () => "x", o.split).get("x") || new Map();
     series.forEach(s => {
-      const h = hists.get(s.key) || new Float64Array(181), n = d3.sum(h) || 1;
-      s.points = d3.range(0, 61).map(m => ({ x: m, y: h[m] / n }));
+      const h = hists.get(s.key) || new Float64Array(181), n = d3.sum(h);
+      s.n = n;
+      s.p = d3.range(X).map(m => (n ? h[m] / n : 0));
+      s.tail = n ? Math.max(0, 1 - d3.sum(s.p)) : 0;
+      s.cum = Array.from(d3.cumsum(s.p));
       s.median = quantile(h, .5);
+      const a = sums.get(s.key); s.mean = a?.n ? a.s / a.n : NaN;   // exact, from summed durations
+      s.over30 = n ? d3.sum(h.slice(30)) / n : NaN;
     });
-    legend(ctx.legend, series, "line");
-    const W = ctx.width, H = 240, mg = { t: 14, r: 12, b: 28, l: 46 };
-    const svg = makeSvg(body, W, H, "Trip duration distribution");
-    const x = d3.scaleLinear().domain([0, 60]).range([mg.l, W - mg.r]);
-    const y = d3.scaleLinear().domain([0, d3.max(series, s => d3.max(s.points, p => p.y)) || .1]).nice().range([H - mg.b, mg.t]);
-    gridY(svg, y, mg.l, W - mg.r, d3.format(".0%"), 4);
-    svg.append("g").selectAll("text").data([0, 10, 20, 30, 40, 50, 60]).join("text").attr("class", "tick-lab")
-      .attr("x", d => x(d)).attr("y", H - mg.b + 16).attr("text-anchor", "middle").text(d => d + (d === 60 ? " min" : ""));
-    const area = d3.area().x(p => x(p.x + .5)).y0(y(0)).y1(p => y(p.y)).curve(d3.curveMonotoneX);
-    const line = d3.line().x(p => x(p.x + .5)).y(p => y(p.y)).curve(d3.curveMonotoneX);
-    series.forEach(s => {
-      svg.append("path").attr("d", area(s.points)).style("fill", s.color).style("fill-opacity", .08);
-      svg.append("path").attr("d", line(s.points)).style("fill", "none").style("stroke", s.color).attr("stroke-width", 2).attr("stroke-dasharray", s.dash);
-      if (isFinite(s.median)) svg.append("line").attr("x1", x(s.median)).attr("x2", x(s.median)).attr("y1", mg.t).attr("y2", y(0))
-        .style("stroke", s.color).attr("stroke-dasharray", "3 3").style("stroke-opacity", .8);
-    });
+    const live = series.filter(s => s.n);
+    legend(ctx.legend, series, cdf ? "line" : "sw");
+    if (!live.length) { body.innerHTML = `<div class="empty">No trips match the filters.</div>`; return; }
+
+    const W = ctx.width, H = 250, mg = { t: 14, r: 12, b: 30, l: 46 };
+    const svg = makeSvg(body, W, H, cdf ? "Cumulative trip duration" : "Trip duration histogram");
+    const x = d3.scaleLinear().domain([0, cdf ? X : X + 1.6]).range([mg.l, W - mg.r]);
+    const yMax = cdf ? 1 : d3.max(live, s => Math.max(d3.max(s.p), s.tail)) * 1.08;
+    const y = d3.scaleLinear().domain([0, yMax || .1]).nice().range([H - mg.b, mg.t]);
+    gridY(svg, y, mg.l, W - mg.r, d3.format(".0%"), cdf ? 5 : 4);
+    const ticks = d3.range(0, X + 1, X > 30 ? 10 : 5);
+    svg.append("g").selectAll("text").data(ticks).join("text").attr("class", "tick-lab")
+      .attr("x", d => x(d)).attr("y", H - mg.b + 16).attr("text-anchor", "middle").text(d => d + (d === X && cdf ? " min" : ""));
+    if (!cdf) svg.append("text").attr("class", "tick-lab").attr("x", x(X + .8)).attr("y", H - mg.b + 16).attr("text-anchor", "middle").text(`${X}+`);
+    svg.append("text").attr("class", "tick-lab").attr("x", W - mg.r).attr("y", H - 2).attr("text-anchor", "end").text("Trip length (min)");
+    svg.append("line").attr("class", "baseline").attr("x1", mg.l).attr("x2", W - mg.r).attr("y1", y(0) + .5).attr("y2", y(0) + .5);
+
+    if (cdf) {
+      svg.append("line").attr("x1", mg.l).attr("x2", W - mg.r).attr("y1", y(.5)).attr("y2", y(.5)).style("stroke", "var(--axis)").attr("stroke-dasharray", "4 3");
+      svg.append("text").attr("class", "tick-lab").attr("x", W - mg.r).attr("y", y(.5) - 4).attr("text-anchor", "end").text("half of trips");
+      const line = d3.line().curve(d3.curveStepAfter).x(q => x(q[0])).y(q => y(q[1]));
+      live.forEach(s => {
+        const pts = [[0, 0], ...s.cum.map((v, m) => [m + 1, v])];
+        svg.append("path").attr("d", line(pts)).style("fill", "none").style("stroke", s.color).attr("stroke-width", 2.2).attr("stroke-dasharray", s.dash);
+      });
+    } else {
+      const area = d3.area().curve(d3.curveStepAfter).x(q => x(q[0])).y0(y(0)).y1(q => y(q[1]));
+      const line = d3.line().curve(d3.curveStepAfter).x(q => x(q[0])).y(q => y(q[1]));
+      const bw = (x(X + 1.6) - x(X + .2)) / live.length;
+      live.forEach((s, i) => {
+        const pts = [...s.p.map((v, m) => [m, v]), [X, s.p[X - 1]]];
+        svg.append("path").attr("d", area(pts)).style("fill", s.color).style("fill-opacity", live.length > 1 ? .12 : .25);
+        svg.append("path").attr("d", line(pts)).style("fill", "none").style("stroke", s.color).attr("stroke-width", 1.8);
+        svg.append("rect").attr("x", x(X + .2) + i * bw).attr("width", Math.max(1, bw - 1)).attr("y", y(s.tail)).attr("height", y(0) - y(s.tail))
+          .style("fill", s.color).style("fill-opacity", .75);
+      });
+      live.forEach(s => {
+        if (isFinite(s.median) && s.median < X) svg.append("line").attr("x1", x(s.median)).attr("x2", x(s.median)).attr("y1", mg.t).attr("y2", y(0))
+          .style("stroke", s.color).attr("stroke-dasharray", "3 3");
+      });
+    }
     const focus = svg.append("line").attr("y1", mg.t).attr("y2", y(0)).style("stroke", "var(--axis)").style("display", "none");
     svg.append("rect").attr("x", mg.l).attr("y", mg.t).attr("width", W - mg.l - mg.r).attr("height", H - mg.t - mg.b).style("fill", "transparent")
       .on("pointermove", ev => {
-        const m = Math.max(0, Math.min(60, Math.floor(x.invert(d3.pointer(ev)[0]))));
-        focus.style("display", null).attr("x1", x(m + .5)).attr("x2", x(m + .5));
-        showTip(ev, tipHTML(`${m}–${m + 1} min`, series.map(s => [s.label, d3.format(".1%")(s.points[m].y), series.length > 1 ? s.color : null]), null, "Dashed lines mark each group's median"));
+        const m = Math.max(0, Math.min(X, Math.floor(x.invert(d3.pointer(ev)[0]))));
+        const tail = m >= X;
+        focus.style("display", null).attr("x1", x(cdf ? m + 1 : m + .5)).attr("x2", x(cdf ? m + 1 : m + .5));
+        const title = cdf ? (tail ? `Up to ${X} min` : `Shorter than ${m + 1} min`) : tail ? `${X} min or longer` : `${m}–${m + 1} min`;
+        const val = s => (cdf ? s.cum[Math.min(m, X - 1)] : tail ? s.tail : s.p[m]);
+        showTip(ev, tipHTML(title, live.map(s => [s.label, d3.format(".1%")(val(s)), live.length > 1 ? s.color : null]), null,
+          cdf ? "Share of the group's trips" : "Share of the group's trips · dashed lines mark medians"));
       })
       .on("pointerleave", () => { focus.style("display", "none"); hideTip(); });
+    const note = document.createElement("p"); note.className = "note";
+    note.textContent = live.map(s => `${s.label}: median ${fmt.min(s.median)}, average ${fmt.min(s.mean)}, ${fmt.pct(s.over30)} over 30 min`).join(" · ")
+      + ". The average sits above the median because a few long trips pull it up.";
+    body.appendChild(note);
+  },
+};
+
+// ---------------------------------------------------------------- share of each group's trips by start hour
+export const hourshare = {
+  id: "hourshare", name: "Daily rhythm by group", group: "Riders",
+  controls: [{ key: "dim", label: "Compare", options: DIM_OPTIONS.filter(d => d[0] !== "month") }],
+  defaults: { dim: "user" },
+  title: () => "When each group rides",
+  sub: () => "Share of each group's own trips that start in each hour, so a small group's daily rhythm is as visible as a large one's",
+  source: "hub/trips_cube.csv",
+  render(body, o, ctx) {
+    const F = state.F, vals = valuesOf(o.dim), agg = cubeAgg(F, r => r.h, o.dim, ignoreOwn(o.dim));
+    const series = vals.map(v => {
+      const tot = d3.sum(d3.range(24), h => agg.get(h)?.get(v)?.n || 0);
+      return { key: v, label: nameOf(o.dim, v), color: colorOf(o.dim, v), faded: isOut(o.dim, v), tot,
+        points: d3.range(24).map(h => ({ x: h, y: tot ? (agg.get(h)?.get(v)?.n || 0) / tot : null })) };
+    });
+    legend(ctx.legend, series, "line");
+    lineChart(body, { width: ctx.width, height: 250, label: "Share of trips by start hour", xDomain: [0, 23], xValues: d3.range(24), series,
+      xTicks: [0, 3, 6, 9, 12, 15, 18, 21].map(h => ({ x: h, label: hourLabel(h) })), yFmt: d3.format(".0%"),
+      tip: h => tipHTML(hourRange(h), series.map(s => [s.label, s.tot ? d3.format(".1%")(s.points[h].y) : "–", s.color]), null, "Share of the group's trips in the selection") });
+  },
+};
+
+// ---------------------------------------------------------------- group mix per month (100% stacked)
+export const monthmix = {
+  id: "monthmix", name: "Group mix by month", group: "Riders",
+  controls: [{ key: "dim", label: "Compare", options: DIM_OPTIONS.filter(d => d[0] !== "month") }],
+  defaults: { dim: "user" },
+  title: o => `${DIMS[o.dim].label} mix by month`,
+  sub: () => "Each bar is 100% of that month's trips. Click a month to show only that month",
+  source: "hub/trips_cube.csv",
+  render(body, o, ctx) {
+    const F = state.F, vals = valuesOf(o.dim), ign = { ...ignoreOwn(o.dim), month: true };
+    const agg = cubeAgg(F, r => r.m, o.dim, ign), counts = new Map();
+    const series = vals.map(v => ({ key: v, label: nameOf(o.dim, v), color: colorOf(o.dim, v) }));
+    legend(ctx.legend, series);
+    D.months.forEach(m => counts.set(m, d3.sum(vals, v => agg.get(m)?.get(v)?.n || 0)));
+    barChart(body, { width: ctx.width, height: 250, label: "Group mix by month", cats: D.months, catLabel: monthShort, series, mode: "stack",
+      value: (m, v) => (counts.get(m) ? (agg.get(m)?.get(v)?.n || 0) / counts.get(m) : 0),
+      yFmt: d3.format(".0%"), valueFmt: d3.format(".1%"), tipTitle: m => `${monthLong(m)} · ${fmt.int(counts.get(m))} trips`,
+      isDim: m => !F.months.has(m), onClick: m => toggleDim("months", m) });
   },
 };

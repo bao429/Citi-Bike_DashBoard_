@@ -11,10 +11,10 @@
 
 import { kpis } from "./kpis.js";
 import { trend, hourly, weekday, monthly } from "./time.js";
-import { share, box, summary, heatmap, durdist } from "./riders.js";
+import { share, box, summary, heatmap, durdist, hourshare, monthmix } from "./riders.js";
 import { map, toproutes, routehour, routegroup, routesummary, topstations } from "./routes.js";
 
-export const CHARTS = Object.fromEntries([kpis, trend, hourly, weekday, monthly, share, box, summary, heatmap, durdist,
+export const CHARTS = Object.fromEntries([kpis, trend, hourly, weekday, monthly, share, summary, durdist, heatmap, hourshare, monthmix, box,
   map, toproutes, routehour, routegroup, routesummary, topstations].map(c => [c.id, c]));
 
 /** Charts offered in the Explore picker, grouped by research question. */

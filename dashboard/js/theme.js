@@ -19,13 +19,27 @@ export const DIMS = {
 export const SPLITS = [["none", "None"], ["user", "User type"], ["bike", "Bike type"], ["day", "Day type"], ["month", "Month"]];
 export const DIM_OPTIONS = SPLITS.filter(s => s[0] !== "none");
 
+// Months: a light-to-dark ramp with the latest month darkest and solid, earlier months dashed, so they
+// stay apart in greyscale and for colour-blind readers. Four months use the four tokens (--c-m1..4);
+// any other number of months is spread along the same ramp, so one month or twelve months both work.
+const DASHES = ["12 3", "7 3", "2 3", "12 3 2 3", "7 3 2 3", "2 6"];
+function monthPos(v) {
+  const vals = DIMS.month.values, i = vals.indexOf(v), n = vals.length;
+  return { i, n, k: n - 1 - i };   // k = months before the latest one
+}
 export function colorOf(dim, v) {
   if (dim === "none" || v === "all") return "var(--c-total)";
-  if (dim === "month") return `var(--c-m${DIMS.month.values.indexOf(v) + 1})`;
+  if (dim === "month") {
+    const { i, n } = monthPos(v);
+    if (n <= 4) return `var(--c-m${4 - n + 1 + i})`;
+    return d3.interpolateRgb(cssVar("--c-m1"), cssVar("--c-m4"))(n > 1 ? i / (n - 1) : 1);
+  }
   return `var(--c-${v})`;
 }
 export function dashOf(dim, v) {
-  return dim === "month" ? ["2 3", "7 3", "12 3", null][DIMS.month.values.indexOf(v)] : null;
+  if (dim !== "month") return null;
+  const { k } = monthPos(v);
+  return k <= 0 ? null : DASHES[(k - 1) % DASHES.length];
 }
 export const nameOf = (dim, v) => dim === "none" || v === "all" ? "All trips" : DIMS[dim].names[v];
 

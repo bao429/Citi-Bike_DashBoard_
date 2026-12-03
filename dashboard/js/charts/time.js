@@ -1,8 +1,8 @@
-// Q2: How does Citi Bike usage vary over time?  (owner: Khai)
+// Q2: How does Citi Bike usage vary over time?  (analysis: Khai · integrated into the hub: Bảo)
 // Charts: trend (per day), hourly, weekday, monthly.
 
 import { D, cubeAgg, countDays, histograms, quantile } from "../data.js";
-import { DIMS, SPLITS, MEASURES, measureOptions, seriesFor, fmt, hourLabel, hourRange, WD, WD_LONG, monthShort, monthLong } from "../theme.js";
+import { DIMS, SPLITS, MEASURES, colorOf, dashOf, measureOptions, seriesFor, fmt, hourLabel, hourRange, WD, WD_LONG, monthShort, monthLong } from "../theme.js";
 import { state, toggleDim } from "../state.js";
 import { barChart, lineChart, legend, tipHTML, empty } from "../ui.js";
 
@@ -34,7 +34,7 @@ export const trend = {
     const dayOK = d => F.day === "all" || d.dt === F.day;
     if (o.view === "compare") {
       const agg = cubeAgg(F, r => r.date, "none", { day: true });
-      const series = months.map(m => ({ key: m, label: monthShort(m), color: `var(--c-m${D.months.indexOf(m) + 1})`, dash: ["2 3", "7 3", "12 3", null][D.months.indexOf(m)],
+      const series = months.map(m => ({ key: m, label: monthShort(m), color: colorOf("month", m), dash: dashOf("month", m),
         points: D.calendar.filter(d => d.m === m).map(d => ({ x: d.day, y: dayOK(d) ? value(agg.get(d.date)?.get("all"), o.measure) : null, d })) }));
       legend(ctx.legend, series, "line");
       lineChart(body, { width: ctx.width, height: 270, label: "Trips per day by month", xDomain: [1, 31], xValues: d3.range(1, 32), series,

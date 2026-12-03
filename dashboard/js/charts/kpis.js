@@ -1,6 +1,6 @@
 // KPI tiles. Every number is computed from the hub tables under the current filters; nothing is typed in.
 
-import { cubeAgg, countDays, histograms, quantile } from "../data.js";
+import { D, pass, cubeAgg, countDays, histograms, quantile, topRoutes, stationName } from "../data.js";
 import { fmt, hourLabel } from "../theme.js";
 import { state } from "../state.js";
 import { esc } from "../ui.js";
@@ -40,6 +40,24 @@ const ITEMS = {
     const n = a.get(h)?.get("all")?.n || 0;
     return { l: "Peak hour", v: n ? hourLabel(h) : "–", s: `${fmt.int(n)} trips started then (${fmt.pct(n / (sum(cubeAgg(F, () => "x", "none")) || 1))})` };
   },
+  // ---- routes (round trips, which end where they started, are left out as in the rankings)
+  routetrips(F) {
+    const r = routeStats(F);
+    return { l: "Trips between two stations", v: fmt.int(r.n), s: `${fmt.pct(r.n / (r.n + r.round || 1))} of trips with an end station; ${fmt.int(r.round)} round trips left out` };
+  },
+  pairs(F) {
+    const r = routeStats(F);
+    return { l: "Directed station pairs used", v: fmt.int(r.pairs), s: "A→B and B→A count separately" };
+  },
+  topshare(F) {
+    const r = routeStats(F), top = d3.sum(topRoutes(F, state.topN), x => x.n);
+    return { l: `Share on the top ${state.topN} routes`, v: fmt.pct(top / (r.n || 1)), s: `${fmt.int(top)} trips: most trips are spread over many pairs` };
+  },
+  toproute(F) {
+    const t = topRoutes(F, 1)[0];
+    const short = id => stationName(id).replace(/ - .*$/, "");
+    return t ? { l: "Most common route", v: `${short(t.s)} → ${short(t.e)}`, s: `${fmt.int(t.n)} trips`, small: true } : { l: "Most common route", v: "–", s: "" };
+  },
   busiest(F) {
     const a = cubeAgg(F, r => r.date, "none");
     const d = d3.greatest([...a.keys()], k => a.get(k).get("all").n);
@@ -47,6 +65,15 @@ const ITEMS = {
       : { l: "Busiest day", v: "–", s: "" };
   },
 };
+function routeStats(F) {
+  let n = 0, round = 0; const pairs = new Set();
+  for (const r of D.routes) {
+    if (!pass(r, F)) continue;
+    if (r.s === r.e) { round += r.n; continue; }
+    n += r.n; pairs.add(r.s + ">" + r.e);
+  }
+  return { n, round, pairs: pairs.size };
+}
 function sum(agg) { let n = 0; for (const row of agg.values()) for (const a of row.values()) n += a.n; return n; }
 
 export const kpis = {
@@ -57,7 +84,7 @@ export const kpis = {
     body.innerHTML = `<div class="kpis">${o.items.map(k => {
       const t = ITEMS[k](state.F);
       const bar = t.bar ? `<div class="bar2">${t.bar.map(([v, c]) => `<i style="flex:${v || 0.0001};background:${c}"></i>`).join("")}</div>` : "";
-      return `<div class="kpi"><span class="l">${esc(t.l)}</span><span class="v">${esc(t.v)}</span>${bar}<span class="s">${esc(t.s)}</span></div>`;
+      return `<div class="kpi"><span class="l">${esc(t.l)}</span><span class="v${t.small ? " sm" : ""}">${esc(t.v)}</span>${bar}<span class="s">${esc(t.s)}</span></div>`;
     }).join("")}</div>`;
   },
 };

@@ -124,7 +124,7 @@ export function barChart(el, c) {
 }
 
 /**
- * Lines over a numeric x. cfg: width, height, xDomain, xTicks [{x,label}], series [{key,label,color,dash,points:[{x,y}]}],
+ * Lines over a numeric x. cfg: width, height, xDomain, xTicks [{x,label}], series [{key,label,color,dash,faded,points:[{x,y}]}],
  * yFmt, shade [x], step, tip(xv) -> html, xValues (sorted), yZero (start y at 0, default true)
  */
 export function lineChart(el, c) {
@@ -142,7 +142,8 @@ export function lineChart(el, c) {
   const line = d3.line().defined(p => p.y != null && isFinite(p.y)).x(p => x(p.x)).y(p => y(p.y)).curve(d3.curveMonotoneX);
   for (const s of c.series) {
     svg.append("path").datum(s.points).attr("d", line).style("fill", "none").style("stroke", s.color)
-      .attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round").attr("stroke-dasharray", s.dash);
+      .attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round").attr("stroke-dasharray", s.dash)
+      .style("opacity", s.faded ? 0.3 : null);
     // single points between gaps would vanish: draw them as dots
     s.points.forEach((p, i) => {
       const ok = q => q && q.y != null && isFinite(q.y);

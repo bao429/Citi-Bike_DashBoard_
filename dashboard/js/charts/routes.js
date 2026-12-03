@@ -1,4 +1,4 @@
-// Q3: What are the most common travel routes between stations?  (owner: Bảo)
+// Q3: What are the most common travel routes between stations?  (first analysis: Long · hub version: Bảo)
 // Charts: Leaflet map, top routes, selected route by hour, route by group, route summary, top stations.
 // Routes are directed (A→B and B→A are different) and round trips (A→A) are left out of rankings.
 
@@ -30,8 +30,11 @@ const isDark = () => {
 
 export const map = {
   id: "map", name: "Station & route map", group: "Routes", keep: true,
-  controls: [{ key: "size", label: "Circle size", options: [["dep", "Departures"], ["arr", "Arrivals"]] }],
-  defaults: { size: "dep" },
+  controls: [
+    { key: "size", label: "Circle size", options: [["dep", "Departures"], ["arr", "Arrivals"]] },
+    { key: "stations", label: "Stations", options: [["all", "All stations"], ["route", "Only on top routes"]] },
+  ],
+  defaults: { size: "dep", stations: "all" },
   title: () => "Route map",
   sub: () => "Click a station to show only its routes. Click a line or a ranked route to select it.",
   source: "hub/station_activity.csv, hub/routes.csv, summary/stations.csv · map © OpenStreetMap contributors",
@@ -57,10 +60,15 @@ export const map = {
     m.map.getContainer().classList.toggle("dark", isDark());
     m.map.invalidateSize();
 
-    // stations
+    // routes first, so the station layer can be limited to the stations they touch
     const tot = stationTotals(state.F), focus = state.sel.station;
+    m.routes = topRoutes(state.F, state.topN, focus).filter(rt => D.st.has(rt.s) && D.st.has(rt.e) && isFinite(D.st.get(rt.s).lat) && isFinite(D.st.get(rt.e).lat));
+    m.pairs = new Set(m.routes.map(routeKey));
+    const onRoute = new Set(m.routes.flatMap(rt => [rt.s, rt.e]));
+    // stations: every JC/Hoboken station plus any NYC station with trips under the filters
     const valOf = id => (tot.get(id)?.[o.size] || 0);
-    const stations = [...D.st.values()].filter(s => isFinite(s.lat) && (valOf(s.id) > 0 || /^(JC|HB)/.test(s.id)));
+    const stations = [...D.st.values()].filter(s => isFinite(s.lat) && (valOf(s.id) > 0 || /^(JC|HB)/.test(s.id))
+      && (o.stations !== "route" || onRoute.has(s.id) || s.id === focus));
     const r = d3.scaleSqrt().domain([0, d3.max(stations, s => valOf(s.id)) || 1]).range([2, 13]);
     m.st.clearLayers();
     stations.sort((a, b) => valOf(b.id) - valOf(a.id)).forEach(s => {
@@ -72,7 +80,6 @@ export const map = {
       m.st.addLayer(c);
     });
     m.r = r; m.valOf = valOf;
-    m.routes = topRoutes(state.F, state.topN, focus).filter(rt => D.st.has(rt.s) && D.st.has(rt.e) && isFinite(D.st.get(rt.s).lat) && isFinite(D.st.get(rt.e).lat));
     drawRoutes(m);
   },
 };
@@ -101,7 +108,8 @@ function drawRoutes(m, hover = null) {
     const badge = L.marker(mid, { icon: L.divIcon({ className: "rk-badge" + cls, html: String(rt.rank), iconSize: [19, 19] }), keyboard: false });
     for (const lyr of [line, badge]) {
       lyr.on("mousemove", e => showTip(e.originalEvent, tipHTML(`#${rt.rank} ${stationName(rt.s)} → ${stationName(rt.e)}`,
-        [["Trips", fmt.int(rt.n)], ["Avg duration", fmt.min(rt.dur / rt.n)]], null, sel === k ? "Click to clear the selection" : "Click to select this route")));
+        [["Trips", fmt.int(rt.n)], ["Avg duration", fmt.min(rt.dur / rt.n)], ...(m.pairs.has(rt.e + ">" + rt.s) ? [["Opposite direction", "also in this top list ⇄"]] : [])],
+        null, sel === k ? "Click to clear the selection" : "Click to select this route")));
       lyr.on("mouseout", hideTip);
       lyr.on("click", () => { hideTip(); setSel({ route: sel === k ? null : k }); });
     }
@@ -127,11 +135,16 @@ export const toproutes = {
     }
     const rows = topRoutes(state.F, state.topN, st);
     if (!rows.length) return empty(body, "No routes match these filters.");
-    const sel = state.sel.route || routeKey(rows[0]);
+    const sel = state.sel.route || routeKey(rows[0]), keys = new Set(rows.map(routeKey));
+    // ⇄ = the opposite direction is in the list too: a two-way corridor rather than a one-way flow
+    const both = r => keys.has(r.e + ">" + r.s);
     barList(body, rows.map(r => ({ key: routeKey(r), rank: r.rank, value: r.n, valueText: fmt.int(r.n), color: "var(--c-route)",
-      html: `${esc(shortName(r.s))} <i>→</i> ${esc(shortName(r.e))}`, extra: `${(r.dur / r.n).toFixed(1)} min` })),
+      html: `${esc(shortName(r.s))} <i>→</i> ${esc(shortName(r.e))}${both(r) ? ` <span class="both" title="The opposite direction is also in this list">⇄</span>` : ""}`,
+      extra: `${(r.dur / r.n).toFixed(1)} min` })),
       { selected: sel, onClick: r => setSel({ route: state.sel.route === r.key ? null : r.key }),
         onEnter: r => hoverRoute(r.key), onLeave: () => hoverRoute(null) });
+    const nb = rows.filter(both).length;
+    if (nb) { const p = document.createElement("p"); p.className = "note"; p.textContent = `⇄ ${nb} of these ${rows.length} routes also appear in the opposite direction.`; body.appendChild(p); }
   },
 };
 

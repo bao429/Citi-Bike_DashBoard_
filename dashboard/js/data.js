@@ -45,9 +45,16 @@ export async function load() {
   D.months = [...new Set(cube.map(r => r.m))].sort();
   DIMS.month.values = D.months;
   DIMS.month.names = Object.fromEntries(D.months.map(m => [m, monthShort(m)]));
-  // calendar of every day in the data (each month is complete, so no day is missing)
-  D.calendar = [...new Map(cube.map(r => [r.date, { date: r.date, m: r.m, day: r.day, wd: r.wd, dt: r.dt }])).values()]
-    .sort((a, b) => d3.ascending(a.date, b.date));
+  // Every calendar day of every month in the data, built from the month boundaries rather than from the
+  // trips, so a day without any trips still counts in per-day averages (and is listed in meta.json).
+  D.calendar = D.months.flatMap(m => {
+    const n = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+    return d3.range(1, n + 1).map(day => {
+      const date = `${m}-${String(day).padStart(2, "0")}`, wd = wdOf(date);
+      return { date, m, day, wd, dt: wd >= 5 ? "weekend" : "weekday" };
+    });
+  });
+  D.emptyDays = new Set(D.meta.days_without_trips || []);
   D.routeHourlyPairs = new Set(rh.map(r => r.s + ">" + r.e));
   return D;
 }
