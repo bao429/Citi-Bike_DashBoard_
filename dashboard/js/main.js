@@ -1,4 +1,4 @@
-// Boot, header (tabs, filters, theme, About), and the workspace layout: KPI strip + stage + side panel.
+// Boot, header (numbered tabs, theme, About), the filter dropdowns, and the workspace layout: KPI strip + stage + side panel.
 // Every slot is a card that can hold several charts behind small tabs; charts are sized to fill their card,
 // so a workspace fits the window and the page itself doesn't scroll on a normal screen.
 
@@ -7,7 +7,7 @@ import { state, initState, subscribe, setFilter, resetFilters, setView, setTab, 
 import { DIMS, fmt, monthShort, monthLong, BANDS, hourLabel, WD_LONG } from "./theme.js";
 import { CHARTS } from "./charts/index.js";
 import { VIEWS } from "./views.js";
-import { hideTip, esc } from "./ui.js";
+import { hideTip, esc, dropdown } from "./ui.js";
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -43,43 +43,69 @@ const sizer = new ResizeObserver(es => {
 });
 const sizeOf = c => `${c.body.clientWidth}x${c.body.clientHeight}`;
 
-// ---------------------------------------------------------------- tabs
+// ---------------------------------------------------------------- tabs (numbered: the order to read them in)
 function buildTabs() {
-  $("tabs").innerHTML = VIEWS.map(v => `<a class="tab" href="#${v.id}" data-v="${v.id}">${esc(v.tab)}</a>`).join("");
+  $("tabs").innerHTML = VIEWS.map((v, i) => `<a class="tab" href="#${v.id}" data-v="${v.id}"><span class="tab-n">${i + 1}</span>${esc(v.tab)}</a>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setView(a.dataset.v); }));
 }
 function syncTabs() {
   $("tabs").querySelectorAll(".tab").forEach(a => (a.dataset.v === state.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 }
 
-// ---------------------------------------------------------------- filters
+// ---------------------------------------------------------------- filters: one dropdown per filter
+// Each button shows its label and current value; a filter that isn't "All" is highlighted, and Reset only shows when
+// something is filtered or selected. Months is a checklist with "only" per month; the others pick one value.
+const DOT = c => (c ? `<i class="sw" style="background:${c}"></i>` : "");
+const FILTER_OPTS = {
+  user: [["all", "All"], ["member", "Member", "var(--c-member)"], ["casual", "Casual", "var(--c-casual)"]],
+  bike: [["all", "All"], ["classic", "Classic", "var(--c-classic)"], ["electric", "E-bike", "var(--c-electric)"]],
+  day:  [["all", "All"], ["weekday", "Weekdays"], ["weekend", "Weekends"]],
+};
+const ddShell = (key, label, menu) => `<div class="dd" data-dd="${key}">
+    <button class="dd-btn" type="button" aria-haspopup="true"><span class="dd-l">${label}</span><span class="dd-v"></span></button>
+    <div class="dd-menu" role="group" aria-label="${label}" hidden>${menu}</div></div>`;
 function buildFilters() {
-  const seg = (dim, opts) => `<div class="fgroup"><span class="flabel">${DIMS[dim].label}</span><div class="seg">${opts.map(([v, l, c]) =>
-    `<button class="chip" type="button" data-f="${DIMS[dim].filter}" data-v="${v}">${c ? `<i class="sw" style="background:${c}"></i>` : ""}${l}</button>`).join("")}</div></div>`;
-  $("filters").innerHTML = `
-    <div class="fgroup"><span class="flabel">Months</span><div class="seg">${D.months.map(m =>
-      `<button class="chip" type="button" data-m="${m}" title="Click to toggle · double-click to show only ${monthShort(m)}">${monthShort(m)}</button>`).join("")}</div></div>
-    ${seg("user", [["all", "All"], ["member", "Member", "var(--c-member)"], ["casual", "Casual", "var(--c-casual)"]])}
-    ${seg("bike", [["all", "All"], ["classic", "Classic", "var(--c-classic)"], ["electric", "E-bike", "var(--c-electric)"]])}
-    ${seg("day", [["all", "All"], ["weekday", "Weekdays"], ["weekend", "Weekends"]])}
-    <button class="link-btn" type="button" id="reset">Reset</button>
-    <span class="fsel" id="fsel"></span>`;
-  $("filters").querySelectorAll("[data-m]").forEach(b => {
-    let t;
-    b.onclick = () => { clearTimeout(t); t = setTimeout(() => {
-      const ms = new Set(state.F.months), m = b.dataset.m;
-      if (ms.has(m)) { if (ms.size > 1) ms.delete(m); } else ms.add(m);
-      setFilter({ months: ms });
-    }, 180); };
-    b.ondblclick = () => { clearTimeout(t); setFilter({ months: new Set([b.dataset.m]) }); };
-  });
-  $("filters").querySelectorAll("[data-f]").forEach(b => { b.onclick = () => setFilter({ [b.dataset.f]: b.dataset.v }); });
+  const months = `<button type="button" class="dd-opt" role="menuitemcheckbox" data-mall="1">All months</button><hr>`
+    + D.months.map(m => `<div class="dd-row"><button type="button" class="dd-opt" role="menuitemcheckbox" data-m="${m}"><i class="ck"></i>${esc(monthLong(m))}</button>`
+      + `<button type="button" class="dd-only" data-only="${m}" aria-label="Only ${esc(monthLong(m))}">only</button></div>`).join("");
+  const single = dim => FILTER_OPTS[dim].map(([v, l, c]) =>
+    `<button type="button" class="dd-opt" role="menuitemradio" data-f="${DIMS[dim].filter}" data-v="${v}">${DOT(c)}${l}</button>`).join("");
+  $("filters").innerHTML = ddShell("months", "Months", months)
+    + ["user", "bike", "day"].map(d => ddShell(DIMS[d].filter, DIMS[d].label, single(d))).join("")
+    + `<button class="link-btn" type="button" id="reset">Reset</button><span class="fsel" id="fsel"></span>`
+    + `<span class="fsum" id="fsum"></span>`;
+  const dds = {};
+  $("filters").querySelectorAll(".dd").forEach(el => { dds[el.dataset.dd] = dropdown(el); });
+  // months: the menu stays open so several can be ticked; the last ticked month can't be unticked
+  $("filters").querySelectorAll("[data-m]").forEach(b => { b.onclick = () => {
+    const ms = new Set(state.F.months), m = b.dataset.m;
+    if (ms.has(m)) { if (ms.size > 1) ms.delete(m); } else ms.add(m);
+    setFilter({ months: ms });
+  }; });
+  $("filters").querySelector("[data-mall]").onclick = () => setFilter({ months: new Set(D.months) });
+  $("filters").querySelectorAll("[data-only]").forEach(b => { b.onclick = () => { setFilter({ months: new Set([b.dataset.only]) }); dds.months.close(true); }; });
+  $("filters").querySelectorAll("[data-f]").forEach(b => { b.onclick = () => { setFilter({ [b.dataset.f]: b.dataset.v }); dds[b.dataset.f].close(true); }; });
   $("reset").onclick = resetFilters;
   syncFilters();
 }
+function monthsLabel(ms) {
+  if (ms.size === D.months.length) return "All months";
+  const on = D.months.filter(m => ms.has(m));
+  return on.length <= 3 ? on.map(monthShort).join(", ") : `${on.length} of ${D.months.length} months`;
+}
 function syncFilters() {
-  $("filters").querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", state.F.months.has(b.dataset.m)));
-  $("filters").querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", state.F[b.dataset.f] === b.dataset.v));
+  const F = state.F, f = $("filters");
+  f.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-checked", F.months.has(b.dataset.m)));
+  f.querySelector("[data-mall]").setAttribute("aria-checked", F.months.size === D.months.length);
+  f.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-checked", F[b.dataset.f] === b.dataset.v));
+  const setDD = (key, html, on) => { const dd = f.querySelector(`[data-dd="${key}"]`); dd.querySelector(".dd-v").innerHTML = html; dd.classList.toggle("on", on); };
+  setDD("months", esc(monthsLabel(F.months)), F.months.size !== D.months.length);
+  for (const d of ["user", "bike", "day"]) {
+    const k = DIMS[d].filter, [, l, c] = FILTER_OPTS[d].find(o => o[0] === F[k]);
+    setDD(k, DOT(c) + l, F[k] !== "all");
+  }
+  const filtered = F.months.size !== D.months.length || F.user !== "all" || F.bike !== "all" || F.day !== "all";
+  $("reset").hidden = !(filtered || state.sel.station || state.sel.route || state.band !== "all" || state.mark || state.from);
   let n = 0; for (const row of cubeAgg(state.F, () => "x", "none").values()) for (const a of row.values()) n += a.n;
   const empty = D.meta.days_without_trips || [];
   $("fsum").innerHTML = `<b>${fmt.int(n)}</b> trips · <b>${countDays(state.F)}</b> days`

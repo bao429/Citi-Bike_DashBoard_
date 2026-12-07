@@ -7,7 +7,7 @@ small tables into data/processed/hub/. Every chart in the hub is computed in the
   trips_cube.csv        date, hour, member_type, rideable_type, trips, duration_sum_min
                         (month, weekday and day_type are derived from date in the browser)
   duration_bins.csv     month, day_type, member_type, rideable_type, minute, trips
-                        (1-minute bins, minute = floor(duration); for medians and box plots)
+                        (1-minute bins, minute = floor(duration); for medians and the duration histogram)
   station_activity.csv  station_id, month, day_type, member_type, rideable_type, departures, arrivals
                         (both counted by the trip's START time, so they follow the same filters)
   station_hourly.csv    station_id, month, day_type, member_type, rideable_type, hour, departures, arrivals

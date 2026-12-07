@@ -1,6 +1,6 @@
 // Q1: How do travel patterns differ between user types?  (analysis: Hồng Ngọc · integrated into the hub: Bảo)
 // Charts: share bars, summary table, duration histogram/CDF, weekday x hour heatmaps, daily rhythm by group,
-// group mix by month, and a box plot (a tab behind the histogram, which the team chose as the main duration chart).
+// and group mix by month.
 // These charts COMPARE the values of one dimension, so they ignore that dimension's filter and fade the
 // values the filter leaves out instead of hiding them.
 
@@ -40,61 +40,6 @@ export const share = {
       extra: o.measure === "trips" ? fmt.pct((agg.get(k)?.n || 0) / total) : "", color: colorOf(o.dim, k), dim: isOut(o.dim, k),
       html: `<i class="sw" style="background:${colorOf(o.dim, k)}"></i>${esc(nameOf(o.dim, k))}` })),
       { max: o.measure === "trips" || o.measure === "perday" ? undefined : d3.max(vals, v) * 1.05, onClick: r => toggleDim(DIMS[o.dim].filter, r.key) });
-  },
-};
-
-// ---------------------------------------------------------------- box plot
-export const box = {
-  id: "box", name: "Duration box plot", group: "Riders",
-  controls: [
-    { key: "dim", label: "Compare", options: DIM_OPTIONS },
-    { key: "range", label: "Range", options: [["30", "0–30 min"], ["60", "0–60 min"], ["180", "0–180 min"]] },
-  ],
-  defaults: { dim: "user", range: "30" },
-  title: () => "Trip duration",
-  sub: () => "Box = middle half of trips, line = median, whiskers reach 1.5 box-lengths. Dots beyond are outliers (bigger dot = more trips).",
-  source: "hub/duration_bins.csv (1-minute bins)",
-  render(body, o, ctx) {
-    const F = state.F, vals = valuesOf(o.dim), hists = histograms(F, o.dim, ignoreOwn(o.dim));
-    const YMAX = +o.range, W = ctx.width, H = ctx.height, mg = { t: 24, r: 10, b: 30, l: 46 };
-    const svg = makeSvg(body, W, H, "Trip duration box plot");
-    const x = d3.scaleBand().domain(vals).range([mg.l, W - mg.r]).padding(0.35);
-    const y = d3.scaleLinear().domain([0, YMAX]).range([H - mg.b, mg.t]);
-    gridY(svg, y, mg.l, W - mg.r, d => d + (d === YMAX ? " min" : ""), 6);
-    vals.forEach(k => {
-      const h = hists.get(k) || new Float64Array(181), n = d3.sum(h);
-      const g = svg.append("g").attr("class", isOut(o.dim, k) ? "dim" : null), cx = x(k) + x.bandwidth() / 2, bw = Math.min(70, x.bandwidth());
-      g.append("text").attr("class", "lab-strong").attr("x", cx).attr("y", H - mg.b + 18).attr("text-anchor", "middle").text(nameOf(o.dim, k));
-      if (!n) return;
-      const q1 = quantile(h, .25), md = quantile(h, .5), q3 = quantile(h, .75), iqr = q3 - q1;
-      const lo = Math.max(quantile(h, 0), q1 - 1.5 * iqr), hi = Math.min(quantile(h, 1), q3 + 1.5 * iqr);
-      let outN = 0, over = 0;
-      const rad = d3.scaleSqrt().domain([0, Math.max(1, d3.max(h.slice(Math.ceil(hi))))]).range([0.8, 4]);
-      const step = Math.max(1, Math.ceil(5 / Math.abs(y(1) - y(0))));   // group minutes so dots don't overlap on long ranges
-      for (let i = 0; i < h.length; i++) {
-        if (!h[i]) continue;
-        if (i + 1 > hi) outN += h[i];
-        if (i >= YMAX) over += h[i];
-      }
-      for (let i = Math.ceil(hi); i < YMAX; i += step) {
-        const n2 = d3.sum(h.slice(i, Math.min(i + step, YMAX)));
-        if (n2) g.append("circle").attr("cx", cx).attr("cy", y(i + step / 2)).attr("r", rad(n2 / step))
-          .style("fill", colorOf(o.dim, k)).style("fill-opacity", .45);
-      }
-      g.append("line").attr("x1", cx).attr("x2", cx).attr("y1", y(lo)).attr("y2", y(q1)).style("stroke", "var(--ink-2)");
-      g.append("line").attr("x1", cx).attr("x2", cx).attr("y1", y(q3)).attr("y2", y(Math.min(hi, YMAX))).style("stroke", "var(--ink-2)");
-      for (const w of [lo, hi]) if (w <= YMAX) g.append("line").attr("x1", cx - bw / 4).attr("x2", cx + bw / 4).attr("y1", y(w)).attr("y2", y(w)).style("stroke", "var(--ink-2)");
-      g.append("rect").attr("x", cx - bw / 2).attr("width", bw).attr("y", y(q3)).attr("height", y(q1) - y(q3)).attr("rx", 4)
-        .style("fill", colorOf(o.dim, k)).style("fill-opacity", .2).style("stroke", colorOf(o.dim, k)).attr("stroke-width", 1.5);
-      g.append("line").attr("x1", cx - bw / 2).attr("x2", cx + bw / 2).attr("y1", y(md)).attr("y2", y(md)).style("stroke", colorOf(o.dim, k)).attr("stroke-width", 3);
-      g.append("text").attr("class", "lab halo").attr("x", cx + bw / 2 + 6).attr("y", y(md) + 4).text(md.toFixed(1));
-      if (over) g.append("text").attr("class", "lab").attr("x", cx).attr("y", mg.t - 4).attr("text-anchor", "middle").text(`+${fmt.int(over)} trips above ${YMAX} min`);
-      g.append("rect").attr("class", "hit").attr("x", x(k)).attr("width", x.bandwidth()).attr("y", mg.t).attr("height", H - mg.t - mg.b)
-        .on("pointermove", ev => showTip(ev, tipHTML(`${nameOf(o.dim, k)} · ${fmt.int(n)} trips`, [
-          ["Upper whisker", fmt.min(hi)], ["75th percentile", fmt.min(q3)], ["Median", fmt.min(md), colorOf(o.dim, k)],
-          ["25th percentile", fmt.min(q1)], ["Lower whisker", fmt.min(lo)], ["Outliers", fmt.int(outN) + " trips"]])))
-        .on("pointerleave", hideTip);
-    });
   },
 };
 
@@ -185,19 +130,19 @@ export const heatmap = {
           o.metric === "perday" ? `Average over ${ndays[d.wd]} ${WD_LONG[d.wd]}s` : o.metric === "share" ? `Share of all ${nameOf(o.facet, f).toLowerCase()} trips in the selection` : "")))
         .on("pointerleave", hideTip);
     });
-    // colour legend
-    const lgW = Math.min(300, W), lg = makeSvg(body, lgW, 40, "Colour scale");
+    // colour legend, centred under the maps; the bar is inset so the end labels (e.g. "0") aren't cut in half
+    const lgW = Math.min(320, W), pad = 22, lg = makeSvg(body, lgW, 40, "Colour scale").style("display", "block").style("margin", "0 auto");
     const id = "hg" + Math.random().toString(36).slice(2, 8), grad = lg.append("defs").append("linearGradient").attr("id", id);
     d3.range(11).forEach(i => grad.append("stop").attr("offset", i * 10 + "%").attr("stop-color", color(vmax * (i / 10) ** 2)));
-    const lx = d3.scaleSqrt().domain([0, vmax]).range([0, lgW - 20]);
-    lg.append("rect").attr("x", 0).attr("y", 6).attr("width", lgW - 20).attr("height", 10).attr("rx", 3).attr("fill", `url(#${id})`);
+    const lx = d3.scaleSqrt().domain([0, vmax]).range([pad, lgW - pad]);
+    lg.append("rect").attr("x", pad).attr("y", 6).attr("width", lgW - 2 * pad).attr("height", 10).attr("rx", 3).attr("fill", `url(#${id})`);
     lg.append("g").selectAll("text").data(lx.ticks(4)).join("text").attr("class", "tick-lab").attr("x", d => lx(d)).attr("y", 32).attr("text-anchor", "middle")
       .text(o.metric === "share" ? d3.format(".1%") : fmt.si);
   },
 };
 
 // ---------------------------------------------------------------- duration distribution (histogram / CDF)
-// The main duration chart (the team replaced the box plot with a histogram). Each group is scaled to 100%,
+// The main duration chart. Each group is scaled to 100%,
 // so a small group is as readable as a large one. Bins are 1 minute; trips beyond the range sit in one
 // "N+ min" bucket at the right instead of being cut off.
 export const durdist = {

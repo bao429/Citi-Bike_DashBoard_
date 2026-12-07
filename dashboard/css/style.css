@@ -74,6 +74,9 @@ button { font: inherit; }
 .tabs { display: flex; gap: 2px; flex-wrap: wrap; }
 .tab { color: var(--ink-2); text-decoration: none; font-weight: 550; padding: 6px 14px; border-radius: 8px; font-size: 14px; }
 .tab:hover { background: var(--shade); color: var(--ink); }
+.tab-n { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 7px; border-radius: 50%; font-size: 11px; font-weight: 700;
+  background: var(--shade); color: var(--muted); font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.tab[aria-current="page"] .tab-n { background: var(--focus); color: #fff; }
 .tab[aria-current="page"] { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--border), inset 0 -2px 0 var(--focus); }
 .appbar .spacer { flex: 1; }
 .icon-btn { border: 1px solid var(--border); background: var(--raised); color: var(--ink-2); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
@@ -82,15 +85,40 @@ button { font: inherit; }
 .fsum b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .warn { background: var(--warn-bg); color: var(--warn-fg); padding: 1px 8px; border-radius: 6px; font-size: 12px; }
 
-/* ---------- filter bar: one compact row of segmented controls */
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 6px 18px; border-bottom: 1px solid var(--border); flex: none; }
-.fgroup { display: flex; align-items: center; gap: 6px; }
-.flabel { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.seg { display: inline-flex; background: var(--shade); border-radius: 9px; padding: 2px; gap: 2px; }
-.chip { border: 0; background: none; color: var(--ink-2); padding: 3px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; font-weight: 550;
-  display: inline-flex; align-items: center; gap: 5px; line-height: 1.5; }
-.chip:hover { color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .12), inset 0 0 0 1px var(--border); }
+/* ---------- filter bar: one row of dropdowns ("Label / value ⌄"), then Reset, the selection and the trip count */
+[hidden] { display: none !important; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 18px; border-bottom: 1px solid var(--border); flex: none; }
+.filters .fsum { margin-left: auto; }
+.dd { position: relative; }
+.dd-btn { display: grid; grid-template-columns: auto 12px; column-gap: 6px; align-items: center; text-align: left; border: 1px solid transparent;
+  background: none; color: var(--ink); border-radius: 8px; padding: 1px 8px 1px 10px; cursor: pointer; line-height: 1.18; min-width: 104px; }
+.dd-btn::after { content: ""; grid-column: 2; grid-row: 1 / 3; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg); justify-self: center; transition: transform .15s; }
+.dd.open .dd-btn::after { transform: translateY(2px) rotate(-135deg); }
+.dd-btn:hover, .dd.open .dd-btn { background: var(--shade); }
+.dd-l { font-size: 11px; color: var(--muted); font-weight: 600; }
+.dd-v { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* a filter that isn't "All": accent outline and value, so filtered data is never mistaken for the whole */
+.dd.on .dd-btn { border-color: color-mix(in srgb, var(--focus) 45%, transparent); background: color-mix(in srgb, var(--focus) 8%, transparent); }
+.dd.on .dd-v { color: var(--focus); }
+.dd-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 1100; min-width: 100%; background: var(--raised); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .16); padding: 4px; display: grid; gap: 1px; white-space: nowrap; }
+.dd-menu hr { border: 0; border-top: 1px solid var(--border); margin: 3px 2px; }
+.dd-opt { display: flex; align-items: center; gap: 7px; width: 100%; border: 0; background: none; color: var(--ink-2); text-align: left;
+  padding: 5px 10px 5px 26px; border-radius: 6px; cursor: pointer; font-size: 13px; position: relative; }
+.dd-opt:hover, .dd-opt:focus-visible, .dd-only:hover, .dd-only:focus-visible { background: var(--shade); color: var(--ink); outline: none; }
+.dd-opt[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+.dd-opt[role="menuitemradio"][aria-checked="true"]::before { content: "✓"; position: absolute; left: 9px; color: var(--focus); font-weight: 700; }
+.dd-opt[data-mall][aria-checked="true"]::before { content: "✓"; position: absolute; left: 9px; color: var(--focus); font-weight: 700; }
+.dd-row { display: flex; align-items: center; gap: 2px; }
+.dd-row .dd-opt { padding-left: 10px; }
+.ck { width: 14px; height: 14px; border: 1.5px solid var(--axis); border-radius: 4px; flex: none; display: grid; place-items: center; }
+.dd-opt[aria-checked="true"] .ck { background: var(--focus); border-color: var(--focus); }
+.dd-opt[aria-checked="true"] .ck::after { content: ""; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.dd-only { border: 0; background: none; color: var(--focus); font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 6px; cursor: pointer;
+  opacity: 0; }
+.dd-row:hover .dd-only, .dd-only:focus-visible { opacity: 1; }
+@media (hover: none) { .dd-only { opacity: 1; } }
 .sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 .fsel { font-size: 12.5px; color: var(--ink-2); }
 .fsel b { color: var(--ink); }
