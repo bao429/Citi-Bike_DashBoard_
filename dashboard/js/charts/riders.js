@@ -130,12 +130,12 @@ export const heatmap = {
           o.metric === "perday" ? `Average over ${ndays[d.wd]} ${WD_LONG[d.wd]}s` : o.metric === "share" ? `Share of all ${nameOf(o.facet, f).toLowerCase()} trips in the selection` : "")))
         .on("pointerleave", hideTip);
     });
-    // colour legend
-    const lgW = Math.min(300, W), lg = makeSvg(body, lgW, 40, "Colour scale");
+    // colour legend, centred under the maps; the bar is inset so the end labels (e.g. "0") aren't cut in half
+    const lgW = Math.min(320, W), pad = 22, lg = makeSvg(body, lgW, 40, "Colour scale").style("display", "block").style("margin", "0 auto");
     const id = "hg" + Math.random().toString(36).slice(2, 8), grad = lg.append("defs").append("linearGradient").attr("id", id);
     d3.range(11).forEach(i => grad.append("stop").attr("offset", i * 10 + "%").attr("stop-color", color(vmax * (i / 10) ** 2)));
-    const lx = d3.scaleSqrt().domain([0, vmax]).range([0, lgW - 20]);
-    lg.append("rect").attr("x", 0).attr("y", 6).attr("width", lgW - 20).attr("height", 10).attr("rx", 3).attr("fill", `url(#${id})`);
+    const lx = d3.scaleSqrt().domain([0, vmax]).range([pad, lgW - pad]);
+    lg.append("rect").attr("x", pad).attr("y", 6).attr("width", lgW - 2 * pad).attr("height", 10).attr("rx", 3).attr("fill", `url(#${id})`);
     lg.append("g").selectAll("text").data(lx.ticks(4)).join("text").attr("class", "tick-lab").attr("x", d => lx(d)).attr("y", 32).attr("text-anchor", "middle")
       .text(o.metric === "share" ? d3.format(".1%") : fmt.si);
   },

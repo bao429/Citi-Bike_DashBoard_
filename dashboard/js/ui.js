@@ -184,3 +184,40 @@ export function lineChart(el, c) {
     })
     .on("pointerleave", () => { focus.style("display", "none"); hideTip(); });
 }
+
+// ---------------------------------------------------------------- dropdown (filter bar)
+// Markup: <div class="dd"><button class="dd-btn">…</button><div class="dd-menu" hidden>…buttons…</div></div>.
+// The menu is built once; callers update its buttons' attributes in place, so keyboard focus survives a filter change.
+// Keys: Enter / Space / ↓ open, ↑ ↓ Home End move, Esc closes and returns focus, Tab closes.
+const dds = new Set();
+export function dropdown(root) {
+  const btn = root.querySelector(".dd-btn"), menu = root.querySelector(".dd-menu");
+  const items = () => [...menu.querySelectorAll("button:not([disabled])")];
+  const close = (focus = false) => {
+    if (menu.hidden) return;
+    menu.hidden = true; btn.setAttribute("aria-expanded", "false"); root.classList.remove("open");
+    if (focus) btn.focus();
+  };
+  const open = () => {
+    dds.forEach(d => d !== root && d._close());
+    menu.hidden = false; btn.setAttribute("aria-expanded", "true"); root.classList.add("open");
+    (menu.querySelector('[aria-checked="true"]') || items()[0])?.focus();
+  };
+  btn.setAttribute("aria-expanded", "false");
+  btn.addEventListener("click", () => (menu.hidden ? open() : close()));
+  btn.addEventListener("keydown", e => { if (e.key === "ArrowDown") { e.preventDefault(); open(); } });
+  menu.addEventListener("keydown", e => {
+    const it = items(), i = it.indexOf(document.activeElement);
+    const go = j => { e.preventDefault(); it[(j + it.length) % it.length]?.focus(); };
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(it.length - 1);
+    else if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "Tab") close();
+  });
+  root._close = close;
+  dds.add(root);
+  return { close };
+}
+document.addEventListener("pointerdown", e => dds.forEach(d => { if (!d.contains(e.target)) d._close(); }));
