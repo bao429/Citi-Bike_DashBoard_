@@ -11,15 +11,13 @@ full, when demand peaks, who rides, and which corridors carry the most trips.
 Each tab fits one screen: a row of KPI tiles, one large chart (switch charts with the small tabs above it) and a side
 panel. ⓘ **About** in the header explains the measures and the data source.
 
-| Tab | Answers | Analysis |
-|---|---|---|
-| **Overview** | What does the system look like right now? A summary card per workspace and plain-language highlights | team |
-| **Rebalancing** | Which stations lose or gain bikes, and at what time of day? | Bảo |
-| **Demand** | How does usage vary over time? *(course question 2)* | Khải |
-| **Riders** | How do travel patterns differ between members and casual riders? *(course question 1)* | Hồng Ngọc |
-| **Routes** | What are the most common routes between stations? *(course question 3)* | Bảo |
-
-Data pipeline, shared filters and dashboard integration: Bảo.
+| Tab | Answers |
+|---|---|
+| **Overview** | What does the system look like right now? A summary card per workspace and plain-language highlights |
+| **Rebalancing** | Which stations lose or gain bikes, and at what time of day? |
+| **Demand** | How does usage vary over time? *(course question 2)* |
+| **Riders** | How do travel patterns differ between members and casual riders? *(course question 1)* |
+| **Routes** | What are the most common routes between stations? *(course question 3)* |
 
 ### From summary to detail
 
@@ -110,13 +108,23 @@ dashboard/
   js/charts/overview.js   Overview cards and Highlights
   js/charts/rebalance.js  bike-change map, losing/gaining lists, station through the day, stations × hour, detail
   js/charts/time.js       Demand: daily trend, hour of day, day of week, by month, key facts
-  js/charts/riders.js     Riders: comparison, summary, trip length, heatmaps, daily rhythm, mix by month, box plot
+  js/charts/riders.js     Riders: comparison, summary, trip length, heatmaps, daily rhythm, mix by month
   js/charts/routes.js     Routes: map, top routes, selected route, route summary, busiest stations
   js/charts/kpis.js       KPI tiles
 ```
 
 To add a chart, write a definition in one of the `js/charts/*.js` files (the format is documented at the top of
 `js/charts/index.js`), register it in `index.js`, and add it as a tab in `views.js`.
+
+## Team
+
+| Member | Work |
+|---|---|
+| **Bảo** | Data pipeline, shared filters, dashboard integration, Rebalancing, Routes *(question 3)* |
+| **Khải** | Demand *(question 2)* |
+| **Hồng Ngọc** | Riders *(question 1)* |
+
+The Overview page is shared work of the team.
 
 ## Data
 

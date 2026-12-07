@@ -57,7 +57,6 @@ export const VIEWS = [
       { tab: "Daily rhythm", chart: "hourshare", opts: { dim: "user" } },
       { tab: "Day × hour", chart: "heatmap", opts: { facet: "user", metric: "share" } },
       { tab: "Mix by month", chart: "monthmix", opts: { dim: "user" } },
-      { tab: "Box plot", chart: "box", opts: { dim: "user", range: "30" } },
     ],
     side: [
       { grow: 2, tabs: [{ tab: "Summary", chart: "summary", opts: { dim: "user" } }] },
